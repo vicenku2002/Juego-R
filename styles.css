@@ -1,0 +1,11 @@
+:root {
+  color-scheme: dark;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #1e1e2a;
+}
+
+body {
+  max-width: 800px;
+  margin: 80px auto;
+  line-height: 1.6;
+}
