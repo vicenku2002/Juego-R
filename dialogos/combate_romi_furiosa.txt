@@ -1,0 +1,114 @@
+# Combate contra Romi furiosa (final 1). Mismo formato que combate_romi.txt.
+# Aquí disculparse no sirve: la única forma de ganar es plantarle cara.
+
+[furiosa_inicio]
+* Romi se levanta de golpe. La silla sale volando.
+* No hay forma de calmarla.
+
+[furiosa_ambiente]
+Romi rompe un lápiz con los dientes.
+---
+Kinder rechina los dientes en algún sitio.
+---
+Romi respira como una olla a presión.
+---
+Las hojas de su cuaderno están llenas de tachones.
+---
+Romi no parpadea.
+
+[furiosa_revisar]
+* ROMI - Furiosa.
+* Lleva todo el día esperando.
+---
+* Disculparse no va a servir de nada.
+* Solo queda plantarle cara.
+
+[furiosa_atacar]
+* ...
+
+[furiosa_disculpa]
+* Vicenku intenta pedir perdón...
+---
+* Romi ni siquiera le escucha.
+* Esta vez las disculpas no van a funcionar.
+* Hay que plantarle cara.
+
+[furiosa_disculpa_romi]
+¿PERDÓN? ¡NI PERDÓN NI NADA!
+
+[furiosa_piedad_no]
+* Romi no va a perdonar nada.
+* La única salida es plantarle cara.
+
+[furiosa_turno]
+¡TE VAS A AHOGAR EN TINTA!
+---
+¡LÁPICES AFILADOS, PARA TI!
+---
+¡KINDER! ¡CÓMETELO!
+---
+¡TE VOY A TACHAR DEL MAPA!
+---
+¡TODOS MIS COLORES CONTRA TI!
+
+[furiosa_final]
+¿ME ESTÁS PLANTANDO CARA?
+---
+¡¡PUES AGUANTA ESTO!!
+
+[furiosa_victoria]
+* Romi se queda sin fuerzas.
+* El lápiz se le cae de la mano.
+---
+* Por primera vez, Vicenku le ha plantado cara.
+
+[furiosa_derrota]
+* Vicenku no puede más...
+---
+* Pero todavía puede plantarle cara.
+
+# ---------- Epílogo del final 1 ----------
+[epilogo1_silencio]
+* Silencio en el Discord.
+* Se oye a Romi respirar al otro lado.
+
+[epilogo1_romi_perdon]
+...oye, Vicenku.
+---
+perdón.
+---
+me he pasado muchísimo.
+
+[epilogo1_vicenku]
+No pasa nada, Romi.
+---
+Pero yo también necesito mi tiempo.
+
+[epilogo1_romi_amistad]
+lo sé.
+---
+no quiero perderte por ser tan pesada.
+---
+eres de mis mejores amigos, ¿sabes?
+
+[epilogo1_vicenku_adios]
+Y tú de los míos.
+---
+Mañana jugamos un rato, ¿vale?
+
+[epilogo1_romi_adios]
+vale :)
+---
+buenas noches, Vicenku.
+---
+y gracias.
+
+[epilogo1_desconecta]
+* Romi se desconecta.
+* Vicenku sonríe.
+
+[epilogo1_dormir]
+Al final... ha sido un día genial.
+
+[epilogo1_zzz]
+Zzz...

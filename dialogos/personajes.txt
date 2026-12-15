@@ -1,0 +1,41 @@
+# Diálogos de personajes y bocadillos. Mismo formato que casa.txt.
+# En los bocadillos cada caja (separada por ---) es un bocadillo distinto, uno tras otro.
+
+[sebas]
+* Sebas: ¿Qué pasa?
+* ¿Necesitas algo?
+
+[sebas:repetir]
+* Sebas: Estoy ocupado, ¿vale?
+
+# ---------- Cutscene de prueba (demo_salon) ----------
+[demo_jugador_oye]
+¿Hm? ¿Pasos?
+
+[demo_sebas_eh]
+¡Eh, espera!
+---
+¿A dónde vas?
+
+[demo_salon]
+* Sebas: No intentes salir. La puerta está cerrada con llave.
+---
+* Sebas: Y nadie sabe dónde está la llave.
+---
+* Sebas: Bueno, me vuelvo a mi cuarto.
+
+[demo_jugador_vale]
+Vale...
+
+# ---------- Sergio (frases sueltas desde su cuarto) ----------
+# Cada caja (separada por ---) es una frase posible. Se elige una al azar cada pocos segundos.
+[sergio_ambiente]
+Nigger nigger
+---
+Sí sí, como me gusta que el negro me masajé la barba
+---
+Mmm... qué hambre.
+---
+My niggi my niggi...
+---
+Joder, en verdad, que rico está Vicente

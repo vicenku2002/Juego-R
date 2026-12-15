@@ -1,0 +1,171 @@
+# Diálogos de los objetos de la casa.
+# [id]   -> id del objeto (el mismo que en src/data/mapas/casa.js)
+# * ...  -> una frase.  Una línea sin * continúa la frase anterior.
+# ---    -> nueva caja de diálogo (hay que pulsar Z para pasar a ella).
+# [id:repetir] -> se usa a partir de la segunda vez que interactúas.
+
+# ---------- Habitación Vicenku ----------
+[cama_vicenku]
+* Es tu cama.
+* Las sábanas están revueltas, como siempre.
+---
+* Podrías echarte un rato...
+* Pero no ahora.
+
+[cama_vicenku:repetir]
+* Sigue siendo tu cama.
+
+[mesita_vicenku]
+* Una mesita de noche.
+* Hay un cargador que no carga nada.
+
+[leja_vicenku]
+* Una leja con libros.
+* La mitad no los has abierto nunca.
+
+[escritorio_vicenku]
+* Tu escritorio, con tu PC.
+* Está lleno de papeles con dibujos a medio hacer.
+
+[silla_vicenku]
+* Tu silla gamer, negra y roja.
+* Cruje un poco cuando te sientas.
+
+[armario_vicenku]
+* Tu armario.
+* Mejor no abrirlo. Podría caerse todo.
+
+[dibujo_pared]
+* Un dibujo colgado en la pared.
+---
+* Eres tu, embarazado de Sebastian
+---
+* Lo miras con atención...
+* Sigue siendo un dibujo, en el que sales tu.
+
+# ---------- Habitación Sebas ----------
+[escritorio_sebas]
+* El escritorio de Sebas.
+* Está sorprendentemente ordenado.
+
+[leja_sebas]
+* Una leja estrecha llena de figuritas.
+
+[cama_sebas]
+* La cama de Sebas.
+* No es buena idea tumbarse en ella.
+
+[armario_sebas]
+* El armario de Sebas.
+* Está cerrado con... ¿un candado?
+
+# ---------- Baño ----------
+[lavabo]
+* El lavabo.
+* Te miras en el espejo.
+* Sí, eres tú.
+
+[retrete]
+* El retrete.
+* Ahora mismo no tienes ganas.
+
+[ducha]
+* La ducha.
+* Todavía gotea un poco.
+
+# ---------- Cocina ----------
+[poyete]
+* La encimera.
+* Hay migas de pan por todas partes.
+
+[fregadero]
+* El fregadero.
+* Hay una montaña de platos sin fregar.
+---
+* No te toca a ti.
+* ...¿O sí?
+
+[vitro]
+* La vitrocerámica.
+* ¿Te cocinas unos espaguetis?
+> Sí
+> No
+
+[cocinar_espaguetis]
+* Pones a hervir el agua y echas los espaguetis.
+
+[vitro_hecha]
+* Los espaguetis se están cociendo.
+* Huele bastante bien.
+
+[microondas]
+* El microondas.
+* Dentro hay un táper olvidado desde hace días.
+
+[nevera]
+* La nevera.
+* Hay leche, tres huevos y un limón solitario.
+
+# ---------- Salón ----------
+[mesa_sillas]
+* La mesa del salón con sus sillas.
+* Una de las sillas cojea.
+
+[sillon]
+* Un sillón muy cómodo.
+
+[mesita_salon]
+* La mesita del salón.
+* Está llena de mandos. Ninguno es el de la tele.
+
+[sofa]
+* El sofá.
+* Hay una moneda entre los cojines.
+---
+* Mejor dejarla ahí. Para emergencias.
+
+[television]
+* La televisión está apagada.
+* Te ves reflejado en la pantalla.
+
+[basura]
+* El cubo de la basura.
+* Huele a espaguetis de hace días.
+
+[leja_salon]
+* Una leja con plantas y cosas que nadie usa.
+
+[armario_limpieza]
+* El armario de la limpieza.
+* Huele a lejía.
+
+# ---------- Puertas ----------
+# Las líneas que empiezan por > son opciones. En puertas con sePuedeAbrir, la primera opción la abre.
+[puerta_vicenku]
+* La puerta de tu habitación.
+* ¿Abrirla?
+> Abrir
+> No abrir
+
+[puerta_vicenku:repetir]
+* ¿Abrir la puerta?
+> Abrir
+> No abrir
+
+[puerta_cerrada]
+* Está cerrada.
+
+[puerta_alejandro]
+* La habitación de Alejandro.
+* Está cerrada.
+
+[puerta_sergio]
+* La habitación de Sergio.
+* Se oye música al otro lado.
+* Está cerrada.
+
+[puerta_calle]
+* La puerta de la calle.
+* Está cerrada con llave.
+---
+* Ahora mismo no puedes salir.

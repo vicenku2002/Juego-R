@@ -1,0 +1,62 @@
+# Textos de eventos pequeños del mapa (ver src/cutscenes/eventos.js).
+
+# ---------- Puerta de Sergio ----------
+[sergio_llamar]
+* Llamas a la puerta de Sergio.
+* La música se para.
+
+[sergio_asoma]
+¿Qué quieres?
+
+# PROVISIONAL: cuando haya sprites, esto será una animación.
+[sergio_peineta]
+(te hace una peineta)
+
+[sergio_portazo]
+* ¡PAM!
+* Sergio ha cerrado de un portazo. La música vuelve a sonar.
+
+# ---------- Sebas jugando al Geometry Dash (bocadillos de fondo, uno al azar cada poco) ----------
+[sebas_geometry]
+clac clac clac
+---
+tap, tap, tap-tap
+---
+clic clic clic clic
+---
+¡NOOO! Al 97%...
+---
+taptaptaptaptap
+---
+otra vez...
+---
+clac... clac
+---
+¡VENGA, VENGA, VENGA!
+---
+tap tap tap tap
+
+[silla_sebas]
+* La silla de Sebas.
+* Lleva tantas horas sentado que tiene su forma.
+
+# ---------- Radio de la habitación ----------
+[radio_apagar]
+* Tu radio. Suena rock del bueno.
+* ¿La apagas?
+> Apagarla
+> Dejarla
+
+[radio_encender]
+* Tu radio, apagada.
+* ¿La enciendes?
+> Encenderla
+> Dejarla
+
+# ---------- Despertador del móvil (inicio del juego, ver cutscenes/despertar.js) ----------
+[despertar_alarma]
+* Suena el despertador del móvil.
+* Estiras el brazo a tientas...
+
+[despertar_apagar]
+* ...y lo apagas.

@@ -1,0 +1,116 @@
+# Textos de los objetos de equipo que se encuentran por la casa (ver "recoger" en src/data/mapas/casa.js).
+# En las preguntas, la PRIMERA opción es la que sigue adelante (abrir / coger).
+
+# ---------- Armario de Vicenku: chaqueta negra ----------
+[armario_abrir]
+* Tu armario.
+* Podría caerse todo si lo abres...
+> Abrirlo
+> Dejarlo
+
+[armario_chaqueta]
+* Entre un montón de ropa arrugada hay una chaqueta negra.
+* Es muy chulona.
+* ¿La coges?
+> Cogerla
+> Dejarla
+
+[obtener_chaqueta]
+* Has cogido la Chaqueta negra.
+* Pulsa I para equipártela.
+
+[armario_vicenku_vacio]
+* Tu armario.
+* Sin la chaqueta, solo queda ropa arrugada.
+
+# ---------- Leja del salón: gorrito de lana ----------
+[leja_salon_gorrito]
+* Una leja con plantas y cosas que nadie usa.
+* Entre las macetas hay un gorrito de lana.
+* ¿Lo coges?
+> Cogerlo
+> Dejarlo
+
+[obtener_gorrito]
+* Has cogido el Gorrito de lana.
+* Pulsa I para equipártelo.
+
+[leja_salon_vacia]
+* Una leja con plantas y cosas que nadie usa.
+
+# ---------- Mesita de noche: llavero ----------
+[mesita_buscar]
+* Una mesita de noche.
+* ¿Buscas en el cajón?
+> Buscar
+> Dejarlo
+
+[mesita_llavero]
+* Debajo de un cargador que no carga nada hay un llavero.
+* Es una espada enorme, demasiado grande para ser una espada.
+* ¿Lo coges?
+> Cogerlo
+> Dejarlo
+
+[obtener_llavero]
+* Has cogido el Llavero Matadragones.
+* Pulsa I para equipártelo como arma.
+
+[mesita_vicenku_vacia]
+* Una mesita de noche.
+* Ahora sí que solo queda el cargador.
+
+# ========== CONSUMIBLES (se usan en combate con OBJETO) ==========
+
+# ---------- Leja de Vicenku: Monster Original ----------
+[leja_vicenku_monster]
+* Una leja con libros.
+* Detrás de ellos hay una lata de Monster Original escondida.
+* ¿La coges?
+> Cogerla
+> Dejarla
+
+[obtener_monster_original]
+* Has cogido un Monster Original.
+* Puedes bebértelo en combate con OBJETO.
+
+# ---------- Mesita del salón: Monster Blanco ----------
+[mesita_salon_monster]
+* La mesita del salón.
+* Entre los mandos hay un Monster Blanco sin abrir.
+* ¿Lo coges?
+> Cogerlo
+> Dejarlo
+
+[obtener_monster_blanco]
+* Has cogido un Monster Blanco.
+* Puedes bebértelo en combate con OBJETO.
+
+# ---------- Escritorio de Sebas: Monster Mango Loco ----------
+[escritorio_sebas_monster]
+* El escritorio de Sebas.
+* Hay un Monster Mango Loco al lado del teclado.
+* Es de Sebas... ¿Se lo robas?
+> Robarlo
+> Dejarlo
+
+[obtener_monster_mango]
+* Has robado el Monster Mango Loco de Sebas.
+* Sebas no se va a enterar. Probablemente.
+
+[escritorio_sebas_vacio]
+* El escritorio de Sebas.
+* Falta algo al lado del teclado. Mejor no pensarlo.
+
+# ---------- Al usarlos en combate ----------
+[usar_monster_original]
+* Vicenku abre el Monster Original.
+* ¡Chsss! Se lo bebe de un trago.
+
+[usar_monster_blanco]
+* Vicenku abre el Monster Blanco.
+* Sin azúcar, pero con mucha energía.
+
+[usar_monster_mango]
+* Vicenku abre el Monster Mango Loco robado.
+* Sabe a victoria.

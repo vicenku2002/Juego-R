@@ -1,0 +1,136 @@
+# Diálogos del combate contra Romi (final 2) y del epílogo. Mismo formato que casa.txt.
+# Las cajas grandes van narradas en tercera persona (el jugador es el corazón).
+# Los bocadillos de Romi: cada caja separada por --- es un bocadillo distinto.
+
+# ---------- Inicio ----------
+[combate_romi_inicio]
+* Romi se planta delante de Vicenku.
+* Lleva el lápiz en la mano como si fuera una espada.
+
+# ---------- Panel de abajo (una al azar en cada turno) ----------
+[combate_romi_ambiente]
+Romi mordisquea la punta de un lápiz.
+---
+Romi hace bocetos de Vicenku. Todos con cara de culpable.
+---
+Kinder chilla desde algún sitio.
+---
+Huele a tinta y a rencor.
+---
+Romi te mira como a un lienzo mal preparado.
+
+# ---------- Actuar > Revisar ----------
+[combate_romi_revisar]
+* ROMI - Estudiante de diseño.
+* Ha esperado demasiado.
+---
+* Su paciencia está agotada, pero quizá aún pueda perdonar.
+
+# ---------- Atacar (no hace daño) ----------
+[combate_atacar]
+* Vicenku levanta el brazo...
+* ...pero no es capaz de hacerle daño.
+
+# ---------- Piedad antes de tiempo ----------
+[combate_piedad_no]
+* Romi no está preparada para perdonar todavía.
+
+# ---------- Actos (caja grande) y reacción de Romi (bocadillo) ----------
+[acto_perdon]
+* Vicenku pide perdón.
+* Su voz tiembla un poco.
+
+[acto_perdon_romi]
+¿perdón? ¿PERDÓN?
+---
+llevo HORAS esperando
+
+[acto_estimulos]
+* Vicenku le da estímulos.
+* Muchos estímulos.
+
+[acto_estimulos_romi]
+...
+---
+vale, eso no ha estado mal
+---
+pero sigo enfadada
+
+[acto_roblox]
+* Vicenku promete jugar al Roblox con ella.
+* Todo lo que ella quiera.
+
+[acto_roblox_romi]
+¿todo lo que yo quiera?
+---
+...¿mañana también?
+
+[acto_halagar]
+* Vicenku le dice que dibuja increíble.
+* Que sus diseños son los mejores que ha visto.
+
+[acto_halagar_romi]
+ya... ya lo sé
+---
+pero dilo otra vez
+
+[acto_implorar]
+* Vicenku se arrodilla.
+* Implora el perdón absoluto con la frente en el suelo.
+
+[acto_implorar_romi]
+...
+---
+vale.
+---
+pero antes aguanta esto.
+
+# ---------- Bocadillo de Romi antes de cada ataque (uno por ronda, en bucle) ----------
+[combate_romi_turno]
+¡a ver si esquivas mi tinta!
+---
+¡lápices recién afilados!
+---
+¡pinceladas de rabia!
+---
+¡KINDER, AL ATAQUE!
+---
+¡toda mi paleta para ti!
+
+# ---------- Antes del ataque final (piedad al 100%) ----------
+[combate_romi_final]
+mi obra maestra.
+---
+si la aguantas... te perdono.
+
+# ---------- Victoria ----------
+[combate_victoria]
+* Romi baja el lápiz.
+* Se queda callada un buen rato.
+---
+* Al final, suspira.
+* "Te perdono, tontaina."
+---
+* "Que no vuelva a pasar"
+---
+* Vicenku vuelve a respirar.
+
+# ---------- Derrota ----------
+[combate_derrota]
+* Vicenku ya no puede más...
+---
+* Pero el corazón todavía late.
+
+# ---------- Epílogo ----------
+[epilogo_desconecta]
+* Romi se desconecta.
+* La habitación se queda en silencio.
+
+[epilogo_buen_dia]
+Ha sido... un buen día.
+
+[epilogo_sollozo]
+snif...
+
+[epilogo_sollozo_2]
+...snif, snif.

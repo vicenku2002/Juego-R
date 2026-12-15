@@ -1,0 +1,272 @@
+# Diálogos de la historia (cutscenes). Mismo formato que casa.txt.
+
+# ---------- Inicio del juego ----------
+[despertar]
+* (Uf... qué hambre tengo.)
+* (Debería ir a la cocina a hacerme algo de comer.)
+
+# ---------- Espaguetis y mensaje de Romi ----------
+[movil_vibra]
+¡Bzzz! ¡Bzzz!
+
+[movil_suena]
+* (Te vibra el móvil en el bolsillo.)
+* (Es un mensaje de Romi.)
+
+# Chat del móvil: cada * es un mensaje de Romi, las > son tus respuestas.
+# @forzar Sí -> "No" no funciona y el cursor vuelve al Sí cada vez más rápido.
+[movil_romi_discord]
+* hola gay
+* esta tarde te conectas a discord?
+> Sí
+> No
+@forzar Sí
+
+# Lo que contesta Romi después de tu "Sí".
+[movil_romi_discord>Sí]
+* genial!!
+* te estoy esperando ya, no tardes :)
+
+[ir_al_pc]
+* (Debería ir al PC para conectarme a Discord.)
+
+[pc_discord]
+* Discord ya está abierto en el PC.
+* ¿Te sientas y te conectas?
+> Sí
+> Todavía no
+
+[conectando_discord]
+* Entras en el canal de voz...
+
+# Bocadillos muy rápidos de Romi (cada caja es un bocadillo).
+[romi_exige]
+¡¡POR FIN!!
+---
+me aburro me aburro me aburro
+---
+¿jugamos al roblox? ¿sí? ¡¡sí!!
+---
+o háblame. de lo que sea. YA.
+---
+venga venga venga venga venga
+---
+¿por qué no dices nada?
+---
+¡¡ENTRETENME!!
+---
+¡ROBLOX! ¡ROBLOX! ¡ROBLOX!
+
+[tras_romi_exige]
+* (...Esta va a ser una tarde muy larga.)
+
+[levantarse_pc]
+* (Necesito un descanso. Me levanto un momento.)
+
+[romi_te_vas]
+¿¿A DÓNDE VAS??
+
+[pc_romi_conectada]
+* Romi sigue conectada.
+* Mejor no acercarse demasiado.
+
+# Frases en bucle de Romi mientras no estás (como las de Sergio: una al azar cada poco).
+[romi_ambiente]
+vuelveeeeee
+---
+me aburro muchísimo
+---
+¿hola? ¿sigues ahí?
+---
+te estoy esperando...
+---
+si no vuelves lo vas a pagar caro
+---
+no me hagas ir a buscarte
+---
+¡¡ME ABURRO!!
+
+# ---------- Fase de misiones ----------
+[espaguetis_listos]
+* ¡Los espaguetis están listos!
+* Huelen de maravilla, o eso creo.
+
+[romi_paciencia_agotada]
+¡¡SE ACABÓ!!
+---
+¡¡ME HE CANSADO DE ESPERAR!!
+
+[paciencia_agotada]
+* (Romi ha perdido la paciencia...)
+* (Esto no puede acabar bien.)
+
+# ---------- Misiones de la tarde ----------
+[espaguetis_comidos]
+* Te comes los espaguetis en el sillón.
+* Estaban buenísimos.
+
+[platos_fregados]
+* Friegas tu plato y la olla.
+* Todo limpio.
+
+[bano_aparta]
+Eh... ¿te importa? Date la vuelta.
+
+[bano_enfadado]
+¡¡OYE!! ¡¿QUÉ MIRAS?! ¡QUE TE APARTES!
+
+[bano_hecho]
+* Un rato después...
+* Vicenku se siente mucho más ligero.
+
+[oye_puerta]
+¿Hm? Alguien ha abierto una puerta...
+
+[sebas_platos]
+Te dejo esto aquí, ¿vale?
+
+[sebas_dejo_platos]
+* (Sebas ha dejado una montaña de platos sucios en el fregadero.)
+* (Genial...)
+
+[platos_sebas_fregados]
+* Friegas los platos de Sebas.
+* Había restos de comida de hace días...
+
+# ---------- Tutorial de la fase de misiones ----------
+[tutorial_paciencia]
+* Arriba a la izquierda tienes la PACIENCIA DE ROMI.
+---
+* Mientras no le hagas caso, irá bajando poco a poco.
+---
+* Si llega a cero...
+* Perderás la partida(en el mejor de los casos...).
+---
+* Para que se recupere, ve al PC y mantén pulsado Z.
+
+[tutorial_misiones]
+* (Por cierto... hoy tenías un montón de tareas pendientes.)
+---
+* Tu tarea actual aparece a la derecha.
+---
+* Una flecha te indica dónde tienes que hacerla.
+---
+* Completa tus tareas sin que Romi pierda la paciencia.
+
+# ---------- Final del día 1 ----------
+[cama_hecha]
+* Estiras las sábanas y colocas la almohada.
+* Ha quedado casi perfecta.
+
+[leja_ordenada]
+* Colocas los libros por tamaño.
+* Bueno, más o menos.
+
+[lejas_ordenadas]
+* Quitas el polvo y colocas cada cosa en su sitio.
+* ¡Todas las tareas terminadas!
+
+[despedida_jugador]
+Bueno Romi, me voy a dormir. ¡Buenas noches!
+
+[despedida_romi]
+¿¿YA??
+---
+bueno vale...
+---
+mañana nos vemos, ¿eh?
+---
+y más te vale estar ahí.
+
+[pensamiento_noche]
+* (Ha sido un día muy productivo.)
+---
+* (Y menos mal que Romi no se ha enfadado hoy...)
+
+# ---------- Paciencia a cero (finales) ----------
+# Gritos de Romi que se oyen desde la cocina (bocadillos muy rápidos).
+[romi_furiosa]
+¡¡¿¿DÓNDE ESTÁS??!!
+---
+¡¡ME ABURROOOOO!!
+---
+¡¡TE DIJE QUE VOLVIERAS!!
+---
+¡¡VEN AHORA MISMO!!
+
+[final_miedo]
+* (Romi está fuera de sí...)
+---
+* (Me siento fatal.)
+* (Tengo que volver con ella...)
+---
+* (Aunque me da muchísimo miedo.)
+
+# Final 1: llegas al PC.
+[final1_romi]
+POR FIN.
+---
+...
+---
+ahora vas a ver.
+
+[final1_puntos]
+* ...
+
+# Final 2: te resistes.
+# Narrado en tercera persona: el jugador es el corazón y no sabe lo que piensa Vicenku.
+[final2_no_quiero]
+* Vicenku se detiene en seco.
+* Sus piernas ya no avanzan.
+
+[final2_corazon]
+* Vicenku se lleva la mano al pecho...
+* ...y se arranca el corazón.
+---
+* Lo sostiene un instante, sin ninguna expresión en la cara.
+
+[final2_basura]
+* Vicenku tira el corazón a la basura.
+* Sin mirar atrás, vuelve hacia su habitación.
+
+[final2_alma_sale]
+* Algo se mueve dentro del cubo de basura.
+---
+* El corazón consigue salir.
+* Su cuerpo sigue en la habitación, con Romi.
+
+[golpe_1]
+* ¡PUM!
+* La puerta tiembla.
+
+[golpe_2]
+* ¡¡PUM!!
+* La puerta cruje. Un golpe más...
+
+[golpe_3]
+* ¡¡¡CRAAASH!!!
+* La puerta cae al suelo.
+
+# Lo que dice Romi en bucle mientras juega con el Vicenku sin corazón.
+[romi_contenta]
+jajajaja otra partida!!
+---
+esto es lo mejor
+---
+¿ves qué bien cuando me haces caso?
+---
+no te vayas nunca, ¿eh?
+
+[romi_contenta_cutscene]
+jajajaja otra partida, otra partida!!
+
+[final2_ves_vicenku]
+* Vicenku sigue frente al PC, jugando con Romi.
+* No parece darse cuenta de nada.
+
+[final2_tocar]
+* El corazón se acerca al cuerpo de Vicenku...
+
+[final2_poseido]
+* El corazón vuelve a su sitio.
+* Vicenku se estremece.
