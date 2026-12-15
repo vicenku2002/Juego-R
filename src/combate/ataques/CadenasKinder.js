@@ -4,7 +4,7 @@ import { Sonido } from "../../systems/Sonido.js";
 // Ataque de Kinder (la cobaya de Romi), versión gigante.
 //
 // 1. ATADO: salen cadenas de los laterales de la caja y atan al corazón.
-//    Para soltarse hay que mover el corazón izquierda-derecha muy rápido: cada cambio de lado
+//    Para soltarse hay que sacudir el corazón muy rápido, izquierda-derecha o arriba-abajo: cada cambio de lado
 //    llena la barra de escape, y la barra se vacía sola si no te mueves.
 //    Mientras, un Kinder gigante se asoma por detrás de la caja y acerca la boca poco a poco.
 //    Si la boca llega al corazón mientras está atado: te come y mueres al instante.
@@ -32,11 +32,13 @@ export class CadenasKinder extends Ataque {
     super(e, caja, Infinity, o);
     this.fase = "atado";
     this.escape = 0;
-    this.ultimoLado = 0;
+    this.ultimoLado = 0;   // último lado en horizontal (-1 izquierda, 1 derecha)
+    this.ultimoAlto = 0;   // último lado en vertical (-1 arriba, 1 abajo)
     this.extras = [];
     this.c0 = { ...caja };
     const c = this.caja;
     this.centroX = this.corazon.x;
+    this.centroY = this.corazon.y;
 
     // Cadenas (dibujadas dentro de la caja; no hacen daño).
     this.gCadenas = e.add.graphics().setPosition(c.x + c.ancho / 2, c.y + c.alto / 2);
@@ -60,7 +62,7 @@ export class CadenasKinder extends Ataque {
     this.gEscape = e.add.graphics().setDepth(45);
     this.extras.push(this.gEscape);
     Sonido.tocar(e, "cadenas");
-    this.aviso("* ¡Las cadenas te atan!\n* Mueve el corazón ← → muy rápido para soltarte.");
+    this.aviso("* ¡Las cadenas te atan!\n* Sacude el corazón ← → o ↑ ↓ muy rápido para soltarte.");
   }
 
   crearCabeza(x, y) {
@@ -143,16 +145,26 @@ export class CadenasKinder extends Ataque {
   // Mientras está atado, el corazón no se mueve libre: solo se sacude.
   controlaCorazon(corazon, dir, delta) {
     if (this.fase !== "atado") return false;
+    // Cada cambio de lado cuenta, en horizontal (← →) o en vertical (↑ ↓).
     const lado = Math.sign(dir.x);
+    const alto = Math.sign(dir.y);
     if (lado !== 0 && lado !== this.ultimoLado) {
-      if (this.ultimoLado !== 0 && this.largoCadena >= 1) {
-        this.escape += AJUSTES.porCambio;
-        Sonido.tocar(this.escena, "cadenas", { volumen: 0.25, tono: Phaser.Math.Between(-200, 200) });
-      }
+      if (this.ultimoLado !== 0) this.sacudida();
       this.ultimoLado = lado;
     }
+    if (alto !== 0 && alto !== this.ultimoAlto) {
+      if (this.ultimoAlto !== 0) this.sacudida();
+      this.ultimoAlto = alto;
+    }
     corazon.x = this.centroX + lado * 4;
+    corazon.y = this.centroY + alto * 4;
     return true;
+  }
+
+  sacudida() {
+    if (this.largoCadena < 1) return; // hasta que las cadenas no atan del todo, no cuenta
+    this.escape += AJUSTES.porCambio;
+    Sonido.tocar(this.escena, "cadenas", { volumen: 0.25, tono: Phaser.Math.Between(-200, 200) });
   }
 
   actualizar(delta) {
@@ -163,7 +175,7 @@ export class CadenasKinder extends Ataque {
     if (this.fase === "atado") {
       this.escape = Math.max(0, this.escape - AJUSTES.perdidaPorSegundo * s);
       // La boca baja hacia el corazón poco a poco.
-      const destino = this.corazon.y - 4;
+      const destino = this.centroY - 4; // centro fijo: la sacudida vertical no la mueve
       const total = destino - (c.y - 4);
       this.borde = Math.min(destino, this.borde + (total * delta) / (AJUSTES.tiempoBoca / this.d));
       this.pintarBoca(0.6 + 0.4 * Math.abs(Math.sin(this.tiempo / 150)));
