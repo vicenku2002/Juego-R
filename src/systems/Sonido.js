@@ -20,6 +20,15 @@ export const Sonido = {
     for (const [id, def] of Object.entries(MUSICAS)) {
       escena.load.audio(`musica_${id}`, def.ruta || `assets/musica/${id}.wav`);
     }
+    // Si una música no se encuentra y tiene "respaldo", se carga ese fichero con la misma clave.
+    const respaldos = new Map(Object.entries(MUSICAS).filter(([, d]) => d.respaldo).map(([id, d]) => [`musica_${id}`, d.respaldo]));
+    escena.load.on("loaderror", (fichero) => {
+      const ruta = respaldos.get(fichero.key);
+      if (!ruta) return;
+      respaldos.delete(fichero.key); // solo un intento
+      console.info(`[Sonido] Usando música de respaldo para ${fichero.key}: ${ruta}`);
+      escena.load.audio(fichero.key, ruta);
+    });
   },
 
   // Música por id de MUSICAS (config/sonidos.js). Devuelve el sonido para poder pararlo luego.

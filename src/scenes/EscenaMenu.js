@@ -136,6 +136,7 @@ export class EscenaMenu extends Phaser.Scene {
       const estado = new Estado(this.game);
       estado.reiniciar();
       estado.set("cutscene_despertar_vista", true);
+      estado.set("radio_apagada", true); // como en la partida normal: la radio empieza apagada
       this.scene.start("Casa", { cutscene: "atajo_misiones" });
     }
   }
