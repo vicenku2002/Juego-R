@@ -18,13 +18,7 @@ const TEXTO_CONTROLES =
   "Z / Enter        Interactuar\n" +
   "I                Equipo\n" +
   "Esc              Pausa\n" +
-  "X / Shift        Correr\n" +
-  "F2               Depuración\n" +
-  "F3               Saltar misión (pruebas)\n" +
-  "F4               Vaciar paciencia (pruebas)\n" +
-  "F5 (en el menú)  Combate final 1 (pruebas)\n" +
-  "F6 (en el menú)  Combate final 2 (pruebas)\n" +
-  "F8 (en el menú)  Saltar a las misiones (pruebas)";
+  "X / Shift        Correr";
 
 // Colores del menú.
 const AMARILLO = "#ffff00";
@@ -123,24 +117,6 @@ export class EscenaMenu extends Phaser.Scene {
     if (c.consumir("arriba") || c.consumir("izquierda")) this.mover(-1);
     if (c.consumir("abajo") || c.consumir("derecha")) this.mover(1);
     if (c.consumir("confirmar")) this.elegir(OPCIONES[this.seleccion].accion);
-    // F5 / F6 (pruebas): directo a los combates de los finales 1 y 2.
-    for (const [tecla, enemigo] of [["probarCombate", "romi"], ["probarCombate2", "romi_furiosa"]]) {
-      if (!c.consumir(tecla) || this.ocupado) continue;
-      this.ocupado = true;
-      const estado = new Estado(this.game);
-      estado.reiniciar();
-      estado.set("radio_apagada", true); // al volver a la casa tras el combate, la radio sigue apagada
-      this.scene.start("Combate", { enemigo });
-    }
-    // F8 (pruebas): directo a la fase de misiones (sin el despertar).
-    if (c.consumir("probarMisiones") && !this.ocupado) {
-      this.ocupado = true;
-      const estado = new Estado(this.game);
-      estado.reiniciar();
-      estado.set("cutscene_despertar_vista", true);
-      estado.set("radio_apagada", true); // como en la partida normal: la radio empieza apagada
-      this.scene.start("Casa", { cutscene: "atajo_misiones" });
-    }
   }
 
   mover(cambio) {

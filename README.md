@@ -20,12 +20,6 @@ Los diálogos se leen de ficheros `.txt`, así que el juego necesita un servidor
 | C / Ctrl | Reservado para el menú |
 | I | Menú de equipo (1 arma y 2 objetos de defensa) |
 | Esc | Menú de pausa (continuar, opciones, salir al menú) |
-| F2 | Depuración: colisiones (rojo), zonas de interacción (amarillo), disparadores (cian) y posición en el plano |
-| F3 | Pruebas: completa la misión actual al instante |
-| F4 | Pruebas: vacía la paciencia de Romi (lanza los finales) |
-| F5 (en el menú) | Pruebas: combate del final 1 (Romi, se gana perdonando) |
-| F6 (en el menú) | Pruebas: combate del final 2 (Romi furiosa, se gana luchando) |
-| F8 (en el menú) | Pruebas: empieza directamente en la fase de misiones |
 
 Las teclas se cambian en `src/config/controles.js`.
 
@@ -82,7 +76,7 @@ con `frames` columnas de animación de andar.
 ## Mapas
 
 `src/data/mapas/casa.js` usa las coordenadas en píxeles del plano dibujado (Mapa.png, 800x600).
-`ESCALA` (en `constantes.js`) las multiplica para el mundo. Con F2 se ve la posición del jugador en
+`ESCALA` (en `constantes.js`) las multiplica para el mundo. Con la vista de depuración (en la consola: `juego.scene.getScene("Casa").alternarDepuracion()`) se ve la posición del jugador en
 coordenadas del plano, útil para colocar cosas nuevas.
 
 Para una zona nueva: crea `data/mapas/otra.js` y una escena `class EscenaOtra extends EscenaMapa`.

@@ -73,13 +73,8 @@ export class EscenaMapa extends Phaser.Scene {
     const manteniendo = !bloqueado && this.controles.mantiene("confirmar");
     this.misiones.actualizar(delta, zona, manteniendo);
     this.paciencia.actualizar(delta, bloqueado, zona, manteniendo);
-    if (this.controles.consumir("depuracion")) this.alternarDepuracion();
     // I: menú de equipo (solo si no hay nada más en marcha).
     if (this.controles.consumir("equipo") && !bloqueado) this.menuEquipo.abrir();
-    // F3 (pruebas): completa la misión actual como si se hubiera hecho.
-    if (this.controles.consumir("saltarMision") && !bloqueado && this.misiones.activa) this.misiones.completar();
-    // F4 (pruebas): vacía la paciencia de Romi.
-    if (this.controles.consumir("vaciarPaciencia") && !bloqueado && this.paciencia.activa) this.paciencia.cambiar(-1000);
   }
 
   // Busca el interactuable más cercano dentro de la zona delante del jugador.
@@ -133,7 +128,8 @@ export class EscenaMapa extends Phaser.Scene {
     return this.cutscene.ejecutar(guion);
   }
 
-  // F2: muestra colisiones, zonas de interacción y disparadores.
+  // Vista de depuración: colisiones, zonas de interacción y disparadores. Ya no tiene tecla;
+  // se activa desde la consola del navegador con: juego.scene.getScene("Casa").alternarDepuracion()
   prepararDepuracion() {
     this.depuracion = this.add.graphics().setDepth(CAPAS.depuracion).setVisible(false);
     this.textoDepuracion = this.add
