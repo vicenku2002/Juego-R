@@ -127,7 +127,9 @@ export class EscenaMenu extends Phaser.Scene {
     for (const [tecla, enemigo] of [["probarCombate", "romi"], ["probarCombate2", "romi_furiosa"]]) {
       if (!c.consumir(tecla) || this.ocupado) continue;
       this.ocupado = true;
-      new Estado(this.game).reiniciar();
+      const estado = new Estado(this.game);
+      estado.reiniciar();
+      estado.set("radio_apagada", true); // al volver a la casa tras el combate, la radio sigue apagada
       this.scene.start("Combate", { enemigo });
     }
     // F8 (pruebas): directo a la fase de misiones (sin el despertar).
