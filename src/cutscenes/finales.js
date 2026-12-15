@@ -4,11 +4,11 @@ import { Jugador } from "../entities/Jugador.js";
 // FINALES cuando la paciencia de Romi llega a 0.
 //
 // Vicenku aparece en la cocina, oye a Romi fuera de sí y vuelve al PC con miedo (andando solo).
-//  - Final 1: el jugador no hace nada -> llega al PC -> combate contra Romi furiosa (hay que plantarle cara).
+//  - Final 1: el jugador no hace nada -> llega al PC -> combate contra Romi (se gana perdonando).
 //  - Final 2: el jugador mantiene la dirección contraria hasta que Vicenku se para ->
 //             se arranca el corazón, lo tira a la basura y se encierra con Romi.
 //             De noche, el corazón sale de la basura, derriba la puerta y recupera el cuerpo.
-//             Combate contra Romi (se gana perdonando).
+//             Combate contra Romi furiosa (hay que plantarle cara).
 
 const RAPIDO = { letrasPorSegundo: 90, duracion: 450 };
 const COCINA = [300, 388];
@@ -26,7 +26,7 @@ export async function pacienciaAgotada(c) {
   await c.paciencia(false);
   await c.bandera("romi_conectada", false);
   await c.colisiones("jugador", false);
-  await c.profundidad("jugador", 0);
+  await c.sentar("jugador", false);
   await c.tumbar("jugador", false);
   await c.colocar("jugador", COCINA[0], COCINA[1], "derecha");
   await c.fundido(false, 600);
@@ -45,14 +45,14 @@ export async function pacienciaAgotada(c) {
 
 // ---------- Final 1 ----------
 async function final1(c) {
-  await c.profundidad("jugador", 40);
+  await c.sentar("jugador");
   await c.mirar("jugador", "derecha");
   await c.esperar(400);
   await c.bocadillo("romi", "final1_romi", RAPIDO);
   await c.dialogo("final1_puntos");
-  // Combate contra Romi furiosa (src/data/enemigos/romiFuriosa.js).
+  // Combate contra Romi (src/data/enemigos/romi.js). Al ganar: cutscene "epilogo_romi".
   await c.fundido(true, 700);
-  await c.cambiarEscena("Combate", { enemigo: "romi_furiosa" });
+  await c.cambiarEscena("Combate", { enemigo: "romi" });
 }
 
 // ---------- Final 2 ----------
@@ -62,15 +62,28 @@ async function final2(c, indice) {
   await c.esperar(500);
   await c.dialogo("final2_no_quiero");
   await c.mirar("jugador", "abajo");
-  await c.temblar("jugador", 900, 0.1);
 
-  // El corazón sale del pecho.
-  const corazon = e.add.sprite(j.x, j.y - j.displayHeight * 0.53, "corazon", 0).setScale(0).setDepth(j.depth + 1);
+  // Se arranca el corazón: se encoge agarrándose el pecho, hunde la mano y lo saca de un tirón.
+  await c.pose("jugador", "corazon1");
+  await c.temblar("jugador", 900, 0.1);
+  await c.pose("jugador", "corazon2");
+  await c.temblar("jugador", 700, 0.15);
+  await c.pose("jugador", "corazon3");
   await c.sonido("corazon_romper");
-  await c.animar(corazon, { scale: 1.6, y: j.y - j.displayHeight * 1.2, duration: 1100, ease: "Back.easeOut" });
+  e.cameras.main.flash(200, 255, 60, 60);
   await c.temblor(250, 0.008);
+  await c.esperar(600);
+
+  // El corazón de la mano pasa a ser el sprite "corazon" y sube por encima de su cabeza.
+  // (En vicenku_corazon3.png el corazón está centrado en el píxel (8, 32.5) de un frame de 64x64.)
+  const s = j.scaleX;
+  const corazon = e.add.sprite(j.x + (8 - 32) * s, j.y - (64 - 32.5) * s, "corazon", 0)
+    .setScale((9 * s) / 16).setDepth(j.depth + 1);
+  await c.pose("jugador", "corazon3_vacia");
+  await c.animar(corazon, { scale: 1.6, x: j.x, y: j.y - j.displayHeight * 1.2, duration: 1100, ease: "Back.easeOut" });
   await c.esperar(700);
   await c.dialogo("final2_corazon");
+  await c.pose("jugador", null);
   await c.animar(corazon, { scale: 1, x: j.x + 16, y: j.y - 30, duration: 450 });
 
   // Lo lleva en la mano hasta la basura (volviendo por donde vino).
@@ -93,7 +106,7 @@ async function final2(c, indice) {
   e.mapa.puertas.puerta_vicenku.cerrar();
   await c.temblor(120, 0.004);
   await c.andar("jugador", RUTA_AL_PC.slice(6), 110);
-  await c.profundidad("jugador", 40);
+  await c.sentar("jugador");
   await c.mirar("jugador", "derecha");
   await c.esperar(600);
 
@@ -150,11 +163,13 @@ export async function golpearPuerta(c) {
   if (vicenku) vicenku.activo = true;
 }
 
-// El corazón vuelve al cuerpo de Vicenku. Empieza el combate contra Romi.
+// El corazón vuelve al cuerpo de Vicenku. Empieza el combate contra Romi furiosa.
 export async function recuperarCuerpo(c) {
   const e = c.escena;
   const alma = e.jugador;
   const cuerpo = e.vicenkuSinAlma;
+  const romi = e.mapa.npcs.romi;
+  romi.callar(true); // su charla de fondo no se pisa con la escena
   await c.dialogo("final2_tocar");
   await c.animar(alma, { x: cuerpo.x, y: cuerpo.y - 30, duration: 700, ease: "Sine.easeInOut" });
   await c.animar(alma, { scale: 0, duration: 300 });
@@ -163,12 +178,29 @@ export async function recuperarCuerpo(c) {
   await c.temblor(400, 0.01);
   await c.temblar(cuerpo, 600, 0.12);
   await c.dialogo("final2_poseido");
-  // Combate contra Romi (src/combate/). Al ganar vuelve a la casa con la cutscene "epilogo_romi".
+
+  // El corazón obliga a Vicenku a negarse a jugar al Roblox (las dos opciones son la misma).
+  await c.esperar(400);
+  await c.bocadillo("romi", "final2_romi_pregunta", { esperarConfirmar: true, letrasPorSegundo: 30 });
+  await c.dialogo("final2_obligar");
+  await c.dialogo("final2_sin_opcion");
+  await c.bocadillo(cuerpo, "final2_vicenku_no", { esperarConfirmar: true, letrasPorSegundo: 14 });
+  await c.esperar(500);
+  await c.bocadillo("romi", "final2_romi_que", { esperarConfirmar: true, letrasPorSegundo: 8 });
+  e.cameras.main.flash(400, 255, 40, 40);
+  await c.sonido("golpe_puerta");
+  await Promise.all([
+    c.temblor(2200, 0.014),
+    c.bocadillo("romi", "final2_romi_estalla", { esperarConfirmar: true, letrasPorSegundo: 70 })
+  ]);
+  await c.bandera("romi_conectada", false);
+
+  // Combate contra Romi furiosa (src/data/enemigos/romiFuriosa.js). Al ganar: cutscene "epilogo_furiosa".
   await c.fundido(true, 700);
-  await c.cambiarEscena("Combate", { enemigo: "romi" });
+  await c.cambiarEscena("Combate", { enemigo: "romi_furiosa" });
 }
 
-// ---------- Epílogo del final 2 (después de ganar el combate) ----------
+// ---------- Epílogo del final 1 (después de ganar el combate a Romi perdonando) ----------
 // Romi perdona a Vicenku. Él se va a la cama pensando que ha sido un buen día... y llora un poco.
 export async function epilogoRomi(c) {
   const e = c.escena;
@@ -180,13 +212,13 @@ export async function epilogoRomi(c) {
   await c.noche(true);
   await c.colisiones("jugador", false);
   await c.colocar("jugador", 186, 229, "derecha");
-  await c.profundidad("jugador", 40);
+  await c.sentar("jugador");
   await c.esperar(400);
   await c.fundido(false, 1200);
   await c.esperar(600);
   await c.dialogo("epilogo_desconecta");
 
-  await c.profundidad("jugador", 0);
+  await c.sentar("jugador", false);
   await c.andar("jugador", [[186, 242], [146, 160], [146, 140]], 80);
   await c.colocar("jugador", 146, 130, "abajo");
   await c.tumbar("jugador", true);
@@ -202,7 +234,7 @@ export async function epilogoRomi(c) {
   await c.cambiarEscena("Menu");
 }
 
-// ---------- Epílogo del final 1 (después de ganar el combate a Romi furiosa) ----------
+// ---------- Epílogo del final 2 (después de ganar el combate a Romi furiosa) ----------
 // Romi, arrepentida, pide perdón. Aprende a valorar la amistad de Vicenku, se despiden
 // con cariño y Vicenku se va a dormir muy contento.
 export async function epilogoFuriosa(c) {
@@ -215,7 +247,7 @@ export async function epilogoFuriosa(c) {
   await c.noche(true);
   await c.colisiones("jugador", false);
   await c.colocar("jugador", 186, 229, "derecha");
-  await c.profundidad("jugador", 40);
+  await c.sentar("jugador");
   await c.esperar(400);
   await c.fundido(false, 1200);
   await c.esperar(600);
@@ -227,7 +259,7 @@ export async function epilogoFuriosa(c) {
   await c.bocadillo("romi", "epilogo1_romi_adios", { esperarConfirmar: true });
   await c.dialogo("epilogo1_desconecta");
 
-  await c.profundidad("jugador", 0);
+  await c.sentar("jugador", false);
   await c.andar("jugador", [[186, 242], [146, 160], [146, 140]], 120);
   await c.colocar("jugador", 146, 130, "abajo");
   await c.tumbar("jugador", true);

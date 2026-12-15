@@ -1,10 +1,11 @@
-import { CAPAS, DIALOGO, PACIENCIA } from "../config/constantes.js";
+import { CAPAS, DIALOGO, ESCALA, PACIENCIA } from "../config/constantes.js";
 
 // Barra rosa con la paciencia de Romi. Baja poco a poco con el tiempo mientras está activa.
 // Al llegar a 0 lanza la cutscene PACIENCIA.alAgotarse (una sola vez).
 // El valor se guarda en el Estado para que no se pierda al cambiar de escena.
 //
-// Se recupera manteniendo Z delante del PC (PACIENCIA.puntosRecarga).
+// Se recupera manteniendo Z delante del PC (PACIENCIA.puntosRecarga). Mientras tanto el jugador
+// se sienta en la silla (PACIENCIA.poseRecarga) y al soltar vuelve a donde estaba.
 //
 // Uso: escena.paciencia.activar()  /  escena.paciencia.cambiar(+20)  (p. ej. al entretenerla)
 const ANCHO = 180;
@@ -71,13 +72,46 @@ export class BarraPaciencia {
   // Se llama cada fotograma. Solo baja si no hay cutscene ni diálogo abiertos.
   // Si se mantiene Z delante del PC, sube en vez de bajar.
   actualizar(delta, pausada, zonaDelante, manteniendo) {
-    if (!this.activa || pausada || this.valor <= 0) return;
-    const recargando = manteniendo && this.escena.mapa.interactuables.some(
+    if (!this.activa || pausada || this.valor <= 0) return this.actualizarPose(false);
+    // Ya sentado cuenta como "delante del PC" mientras siga manteniendo Z.
+    const delante = !!this.poseGuardada || this.escena.mapa.interactuables.some(
       (o) => PACIENCIA.puntosRecarga.includes(o.id) && Phaser.Geom.Intersects.RectangleToRectangle(zonaDelante, o.zona)
     );
+    const recargando = manteniendo && delante;
+    this.actualizarPose(recargando);
     if (recargando) this.cambiar((PACIENCIA.recargaPorSegundo * delta) / 1000);
     else this.cambiar(-(PACIENCIA.maximo * delta) / PACIENCIA.duracionMs);
     this.etiqueta.setColor(recargando ? "#ffffff" : "#ff8fc7");
+  }
+
+  // Sienta al jugador en la silla mientras recarga; al soltar lo deja como y donde estaba.
+  actualizarPose(activa) {
+    const p = PACIENCIA.poseRecarga;
+    const j = this.escena.jugador;
+    if (!p || !j) return;
+    if (activa && !this.poseGuardada) {
+      if (!j.scene.textures.exists(`${j.clave}_${p.nombre}`)) return;
+      this.poseGuardada = { x: j.x, y: j.y, direccion: j.direccion, extra: j.profundidadExtra, cuerpo: j.body.enable };
+      j.body.setVelocity(0, 0);
+      j.guiado = true; // quieto mientras está sentado
+      j.body.enable = false;
+      j.setPosition(p.x * ESCALA, p.y * ESCALA);
+      j.profundidadExtra = p.profundidad ?? 0;
+      if (p.direccion) j.mirar(p.direccion);
+      j.ponerPose(p.nombre);
+      this.escena.controles.consumir("confirmar"); // esa pulsación de Z ya es para sentarse, no para hablar con el PC
+    } else if (!activa && this.poseGuardada) {
+      const g = this.poseGuardada;
+      this.poseGuardada = null;
+      j.quitarPose();
+      j.setPosition(g.x, g.y);
+      j.body.enable = g.cuerpo;
+      j.body.reset(g.x, g.y);
+      j.profundidadExtra = g.extra;
+      j.guiado = false;
+      j.mirar(g.direccion);
+      this.escena.controles.consumir("confirmar");
+    }
   }
 
   dibujar() {

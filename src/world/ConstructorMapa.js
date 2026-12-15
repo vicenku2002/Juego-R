@@ -37,6 +37,7 @@ export class ConstructorMapa {
     for (const def of d.objetos || []) {
       resultado.interactuables.push(new Interactuable(this.escena, this.escalarObjeto(def)));
     }
+    this.crearRecortesMuebles(d.objetos || [], d.fondos || []);
     for (const def of d.puertas || []) {
       const puerta = new Puerta(this.escena, this.escalarObjeto(def));
       resultado.puertas[def.id] = puerta;
@@ -115,6 +116,92 @@ export class ConstructorMapa {
     }
   }
 
+  // Los muebles vienen pintados en el fondo, que va por debajo de los personajes. Para que un personaje
+  // que pasa por DETRÁS de un mueble quede tapado, se pone encima una copia del mueble (sacada del fondo),
+  // ordenada por su borde inferior (igual que los personajes, que se ordenan por los pies).
+  // Solo para objetos ocultos y sólidos (los que están pintados en el fondo y no se pueden atravesar).
+  //   recorteArriba (px del plano, en el objeto): cuánto sobresale el dibujo por encima del collider
+  //                 (p. ej. el respaldo de la silla gamer).
+  //   suelo [x, y, ancho, alto] (px del plano, en el fondo): un trozo de suelo limpio. Con él, el recorte
+  //                 quita los píxeles de suelo y se queda solo con el mueble (para no tapar al jugador con suelo).
+  crearRecortesMuebles(objetos, fondos) {
+    for (const o of objetos) {
+      if (!o.oculto || o.solido === false) continue;
+      const f = [...fondos].reverse().find((f) => {
+        if (!this.escena.textures.exists(f.clave)) return false;
+        const img = this.escena.textures.get(f.clave).getSourceImage();
+        const cx = o.x + o.ancho / 2, cy = o.y + o.alto / 2;
+        return cx >= f.x && cx < f.x + img.width && cy >= f.y && cy < f.y + img.height;
+      });
+      if (!f) continue;
+      const clave = this.texturaRecorte(o, f);
+      const arriba = o.recorteArriba ?? 0;
+      this.escena.add
+        .image(o.x * ESCALA, (o.y - arriba) * ESCALA, clave)
+        .setOrigin(0, 0)
+        .setScale(ESCALA)
+        .setDepth((o.y + o.alto) * ESCALA - 1);
+    }
+  }
+
+  // Crea (una vez) la textura del recorte de un mueble a partir de su fondo.
+  texturaRecorte(o, f) {
+    const clave = `recorte_${o.id}`;
+    const texturas = this.escena.textures;
+    if (texturas.exists(clave)) return clave;
+    const arriba = o.recorteArriba ?? 0;
+    const ancho = o.ancho, alto = o.alto + arriba;
+    const lienzo = texturas.createCanvas(clave, ancho, alto);
+    const ctx = lienzo.getContext();
+    ctx.drawImage(texturas.get(f.clave).getSourceImage(), o.x - f.x, o.y - arriba - f.y, ancho, alto, 0, 0, ancho, alto);
+    if (f.suelo) {
+      const datos = ctx.getImageData(0, 0, ancho, alto);
+      const mascara = ConstructorMapa.mascaraMueble(datos, this.paletaSuelo(f), arriba);
+      for (let i = 0; i < mascara.length; i++) if (!mascara[i]) datos.data[i * 4 + 3] = 0;
+      ctx.putImageData(datos, 0, 0);
+    }
+    lienzo.refresh();
+    return clave;
+  }
+
+  // Colores del trozo de suelo limpio de un fondo (se calcula una vez por fondo).
+  paletaSuelo(f) {
+    this.paletas ??= {};
+    if (this.paletas[f.clave]) return this.paletas[f.clave];
+    const [sx, sy, sw, sh] = f.suelo;
+    const lienzo = document.createElement("canvas");
+    lienzo.width = sw; lienzo.height = sh;
+    const ctx = lienzo.getContext("2d");
+    ctx.drawImage(this.escena.textures.get(f.clave).getSourceImage(), sx - f.x, sy - f.y, sw, sh, 0, 0, sw, sh);
+    const d = ctx.getImageData(0, 0, sw, sh).data;
+    const colores = new Map();
+    for (let i = 0; i < d.length; i += 4) colores.set((d[i] << 16) | (d[i + 1] << 8) | d[i + 2], [d[i], d[i + 1], d[i + 2]]);
+    return (this.paletas[f.clave] = [...colores.values()]);
+  }
+
+  // Qué píxeles son mueble: los que no son suelo dentro del collider, más los que no son suelo
+  // de la parte de arriba que estén pegados a ellos (así no se cuela, p. ej., la pared de detrás).
+  static mascaraMueble(datos, paleta, arriba) {
+    const { width: w, height: h, data } = datos;
+    const esSuelo = (i) => paleta.some((c) =>
+      Math.abs(data[i * 4] - c[0]) + Math.abs(data[i * 4 + 1] - c[1]) + Math.abs(data[i * 4 + 2] - c[2]) < 24);
+    const mascara = new Uint8Array(w * h);
+    const pila = [];
+    for (let y = arriba; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (!esSuelo(i)) { mascara[i] = 1; pila.push(i); }
+    }
+    while (pila.length) {
+      const i = pila.pop(), x = i % w, y = (i / w) | 0;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const j = ny * w + nx;
+        if (!mascara[j] && !esSuelo(j)) { mascara[j] = 1; pila.push(j); }
+      }
+    }
+    return mascara;
+  }
+
   crearBloques(bloques) {
     for (const b of bloques) {
       const r = ConstructorMapa.escalar(b);
@@ -123,12 +210,7 @@ export class ConstructorMapa {
         .rectangle(r.x, r.y, r.ancho, r.alto, ESCENARIO.bloqueado)
         .setOrigin(0, 0)
         .setDepth(CAPAS.etiquetas + 2);
-      if (b.nombre) {
-        this.escena.add
-          .text(r.x + r.ancho / 2, r.y + r.alto / 2, b.nombre, { fontFamily: "monospace", fontSize: "16px", color: "#444" })
-          .setOrigin(0.5)
-          .setDepth(CAPAS.etiquetas + 3);
-      }
+      // "nombre" es solo para leer el mapa: ya no se pinta (se veía en el juego, p. ej. "hab alejandro").
     }
   }
 

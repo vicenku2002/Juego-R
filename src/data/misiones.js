@@ -8,6 +8,9 @@
 //  tipo:        "mantener"    -> mantener Z delante del objetivo hasta llenar la barra
 //               "interactuar" -> basta con pulsar Z una vez delante del objetivo
 //  duracion:    (mantener) ms que hay que mantener Z en total; el progreso no se pierde al soltar
+//  pose:        (mantener) { nombre, x, y, profundidad } opcional: mientras se mantiene Z, el jugador
+//               usa la pose "jugador_<nombre>" (POSES en config/assets.js). Con x/y (plano) se le
+//               coloca ahí (p. ej. sentado en el sillón); al soltar vuelve a donde estaba.
 //  dialogoAlCompletar: diálogo (id del txt) que sale al completarla (opcional)
 //  alCompletar: cutscene que se lanza al completarla, después del diálogo (opcional, ver src/cutscenes/)
 export const MISIONES = [
@@ -17,6 +20,7 @@ export const MISIONES = [
     descripcion: "Mantén Z en la vitro",
     objetivo: "vitro",
     tipo: "mantener",
+    pose: { nombre: "sarten" },
     duracion: 5000,
     dialogoAlCompletar: "espaguetis_listos"
   },
@@ -26,6 +30,7 @@ export const MISIONES = [
     descripcion: "Mantén Z en el sillón del salón",
     objetivo: "sillon",
     tipo: "mantener",
+    pose: { nombre: "comer", x: 443, y: 300, profundidad: 40 },
     duracion: 5000,
     dialogoAlCompletar: "espaguetis_comidos"
   },
@@ -35,6 +40,7 @@ export const MISIONES = [
     descripcion: "Mantén Z en el fregadero",
     objetivo: "fregadero",
     tipo: "mantener",
+    pose: { nombre: "fregar" },
     duracion: 5000,
     dialogoAlCompletar: "platos_fregados"
   },
@@ -52,6 +58,7 @@ export const MISIONES = [
     descripcion: "Mantén Z en el fregadero",
     objetivo: "fregadero",
     tipo: "mantener",
+    pose: { nombre: "fregar" },
     duracion: 6000,
     dialogoAlCompletar: "platos_sebas_fregados"
   },

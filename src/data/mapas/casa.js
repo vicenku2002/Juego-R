@@ -66,9 +66,9 @@ export const MAPA_CASA = {
   // Fondos pintados (ver FONDOS en config/assets.js). x, y: esquina superior izquierda en el plano.
   fondos: [
     { clave: "fondo_pasillo", x: 220, y: 222 },
-    { clave: "fondo_habitacion_vicenku", x: 94, y: 70 },
-    { clave: "fondo_habitacion_sebas", x: 220, y: 74 },
-    { clave: "fondo_salon", x: 340, y: 198, profundidad: 224 }, // su pared alta (con la puerta de Sergio) tapa el bloque de Sergio
+    { clave: "fondo_habitacion_vicenku", x: 94, y: 70, suelo: [114, 180, 50, 60] },
+    { clave: "fondo_habitacion_sebas", x: 220, y: 74, suelo: [268, 151, 20, 30] },
+    { clave: "fondo_salon", x: 340, y: 198, profundidad: 224, suelo: [370, 308, 40, 40] }, // su pared alta (con la puerta de Sergio) tapa el bloque de Sergio
     { clave: "fondo_salon_entrada", x: 340, y: 357 },
     { clave: "fondo_bano", x: 284, y: 266, profundidad: 282 }, // su pared tapa la parte de abajo del pasillo
     { clave: "fondo_cocina", x: 207, y: 343, profundidad: 361 } // su pared alta tapa un poco la ducha
@@ -96,7 +96,7 @@ export const MAPA_CASA = {
       ]
     },
     {
-      id: "silla_vicenku", nombre: "Silla", x: 176, y: 214, ancho: 18, alto: 20, oculto: true,
+      id: "silla_vicenku", nombre: "Silla", x: 176, y: 214, ancho: 18, alto: 20, recorteArriba: 16, oculto: true,
       variantes: [
         { bandera: "romi_conectada", dialogo: "pc_romi_conectada" },
         { bandera: "discord_pendiente", dialogo: "pc_discord", alElegir: ["conectar_discord", null] }
@@ -105,7 +105,7 @@ export const MAPA_CASA = {
     { id: "armario_vicenku", nombre: "Armario", x: 99, y: 256, ancho: 91, alto: 26, oculto: true,
       recoger: { objeto: "chaqueta_negra", abrir: "armario_abrir", coger: "armario_chaqueta", obtenido: "obtener_chaqueta", vacio: "armario_vicenku_vacio" } },
     // Radio: pone música (ver musicaAmbiente abajo). Se apaga y enciende desde su diálogo.
-    { id: "radio_vicenku", nombre: "Radio", x: 174, y: 154, ancho: 15, alto: 10, solido: false, margen: 6, oculto: true,
+    { id: "radio_vicenku", nombre: "Radio", x: 174, y: 154, ancho: 15, alto: 10, margen: 6, oculto: true,
       dialogo: "radio_apagar", alElegir: ["radio_apagar", null],
       variantes: [{ bandera: "radio_apagada", dialogo: "radio_encender", alElegir: ["radio_encender", null] }] },
     { id: "dibujo_pared", nombre: "Dibujo", x: 98, y: 192, ancho: 8, alto: 24, solido: false, margen: 6, oculto: true },
@@ -114,7 +114,7 @@ export const MAPA_CASA = {
     { id: "escritorio_sebas", nombre: "Escritorio", x: 224, y: 108, ancho: 21, alto: 58, oculto: true,
       recoger: { objeto: "monster_mango", coger: "escritorio_sebas_monster", obtenido: "obtener_monster_mango", vacio: "escritorio_sebas_vacio",
         visible: { textura: "lata_monster_mango", x: 237, y: 138, ancho: 6, alto: 14 } } },
-    { id: "silla_sebas", nombre: "Silla", x: 247, y: 132, ancho: 16, alto: 18, dialogo: "silla_sebas", oculto: true },
+    { id: "silla_sebas", nombre: "Silla", x: 247, y: 132, ancho: 16, alto: 18, recorteArriba: 6, dialogo: "silla_sebas", oculto: true },
     { id: "leja_sebas", nombre: "Estantería", x: 224, y: 172, ancho: 15, alto: 48, oculto: true },
     { id: "cama_sebas", nombre: "Cama", x: 299, y: 106, ancho: 41, alto: 82, oculto: true },
     { id: "armario_sebas", nombre: "Armario", x: 260, y: 198, ancho: 80, alto: 22, oculto: true },
@@ -135,11 +135,11 @@ export const MAPA_CASA = {
 
     // Salón
     { id: "mesa_sillas", nombre: "Mesa con sillas", x: 416, y: 227, ancho: 78, alto: 44, oculto: true },
-    { id: "sillon", nombre: "Sillón", x: 431, y: 280, ancho: 24, alto: 24, oculto: true },
+    { id: "sillon", nombre: "Sillón", x: 431, y: 280, ancho: 24, alto: 24, recorteArriba: 4, oculto: true },
     { id: "mesita_salon", nombre: "Mesita", x: 430, y: 308, ancho: 25, alto: 43, oculto: true,
       recoger: { objeto: "monster_blanco", coger: "mesita_salon_monster", obtenido: "obtener_monster_blanco", vacio: "mesita_salon",
         visible: { textura: "lata_monster_blanco", x: 440, y: 326, ancho: 7, alto: 14 } } },
-    { id: "sofa", nombre: "Sofá", x: 469, y: 288, ancho: 28, alto: 72, oculto: true },
+    { id: "sofa", nombre: "Sofá", x: 469, y: 288, ancho: 28, alto: 72, recorteArriba: 2, oculto: true },
     { id: "television", nombre: "Televisión", x: 344, y: 296, ancho: 24, alto: 63, oculto: true },
     { id: "armario_limpieza", nombre: "Armario limpieza", x: 406, y: 360, ancho: 21, alto: 54, oculto: true },
     { id: "leja_salon", nombre: "Leja", x: 346, y: 418, ancho: 8, alto: 34, oculto: true,
@@ -182,7 +182,7 @@ export const MAPA_CASA = {
 
   npcs: [
     // Sebas está siempre sentado en su silla jugando al Geometry Dash (bocadillos de [sebas_geometry]).
-    { id: "sebas", nombre: "Sebas", x: 254, y: 149, direccion: "izquierda", profundidad: 40,
+    { id: "sebas", nombre: "Sebas", x: 254, y: 149, direccion: "izquierda", profundidad: 40, sentado: true,
       ambiente: { dialogo: "sebas_geometry", min: 900, max: 2200, duracion: 700, letrasPorSegundo: 60, bandera: PUERTA_ABIERTA, sonido: "teclas" } },
     // Sergio está siempre encerrado en su cuarto; solo se le "oye" en bocadillos.
     // Sus frases salen de [sergio_ambiente] en dialogos/personajes.txt.

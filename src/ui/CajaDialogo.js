@@ -1,4 +1,5 @@
 import { Sonido } from "../systems/Sonido.js";
+import { Ajustes } from "../systems/Ajustes.js";
 import { CAPAS, DIALOGO, PANTALLA } from "../config/constantes.js";
 
 // Caja de diálogo grande al estilo Deltarune: negra con borde blanco, texto que aparece
@@ -77,8 +78,9 @@ export class CajaDialogo {
       const anchoTexto = this.ancho - 56 - (conRetrato ? 120 : 0);
       const maxLetras = Math.floor(anchoTexto / this.anchoLetra);
       const opciones = caja.opciones || [];
-      // Si hay opciones se reserva la última línea para ellas.
-      const porPagina = opciones.length > 0 ? DIALOGO.maxLineas - 1 : DIALOGO.maxLineas;
+      // Si hay opciones se reserva la última línea para ellas (o una por opción si van en columna).
+      const reservadas = opciones.length === 0 ? 0 : this.opcionesEnColumna(opciones) ? opciones.length : 1;
+      const porPagina = Math.max(1, DIALOGO.maxLineas - reservadas);
       const lineas = caja.frases.flatMap((f) => this.partir(f, maxLetras));
       if (lineas.length === 0) lineas.push("");
       for (let i = 0; i < lineas.length; i += porPagina) {
@@ -151,7 +153,7 @@ export class CajaDialogo {
         this.espera -= delta;
         while (this.espera <= 0 && this.escribiendo) {
           const letra = this.completo[this.mostradas++];
-          this.espera += 1000 / DIALOGO.letrasPorSegundo;
+          this.espera += 1000 / (DIALOGO.letrasPorSegundo * Ajustes.velocidadTexto());
           // Sonido de voz: una letra de cada dos (sin espacios).
           if (letra && letra.trim() && this.mostradas % 2 === 0) Sonido.tocar(this.escena, "texto");
           if (",.!?".includes(letra)) this.espera += DIALOGO.pausaPuntuacion;
@@ -179,13 +181,26 @@ export class CajaDialogo {
     }
   }
 
-  // Coloca las opciones repartidas en la fila de abajo de la caja.
+  // ¿Las opciones son demasiado largas para ir en una fila? Entonces van una debajo de otra.
+  opcionesEnColumna(opciones) {
+    const xInicial = 28 + 40;
+    const hueco = (this.ancho - xInicial - 40) / opciones.length;
+    const masLarga = Math.max(...opciones.map((o) => o.length));
+    return masLarga * this.anchoLetra > hueco - 30;
+  }
+
+  // Coloca las opciones repartidas en la fila de abajo de la caja (o en columna si no caben).
   mostrarOpciones(opciones) {
     const y = this.alto - 44;
     const xInicial = this.texto.x + 40;
     const hueco = (this.ancho - xInicial - 40) / opciones.length;
+    const enColumna = this.opcionesEnColumna(opciones);
+    const altoLinea = 30;
     this.textosOpciones = opciones.map((texto, i) => {
-      const t = this.escena.add.text(xInicial + i * hueco, y, texto, this.texto.style);
+      const pos = enColumna
+        ? [xInicial, y - (opciones.length - 1 - i) * altoLinea]
+        : [xInicial + i * hueco, y];
+      const t = this.escena.add.text(pos[0], pos[1], texto, this.texto.style);
       this.contenedor.add(t);
       return t;
     });

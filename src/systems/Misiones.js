@@ -1,4 +1,5 @@
 import { Sonido } from "./Sonido.js";
+import { ESCALA } from "../config/constantes.js";
 import { MISIONES } from "../data/misiones.js";
 import { PanelMision } from "../ui/PanelMision.js";
 import { FlechaObjetivo } from "../ui/FlechaObjetivo.js";
@@ -50,14 +51,47 @@ export class Misiones {
   actualizar(delta, zonaDelante, manteniendo) {
     const m = this.activa;
     if (!m || !this.objetivo || m.tipo !== "mantener") return;
-    const delante = Phaser.Geom.Intersects.RectangleToRectangle(zonaDelante, this.objetivo.zona);
+    // Con la pose puesta el jugador puede estar en otro sitio (p. ej. sentado en el sillón):
+    // cuenta como "delante" mientras siga manteniendo Z.
+    const delante = !!this.poseGuardada || Phaser.Geom.Intersects.RectangleToRectangle(zonaDelante, this.objetivo.zona);
     this.barra.setVisible(delante || (this.progreso > 0 && this.progreso < 1));
+    this.actualizarPose(m, delante && manteniendo);
     if (!delante || !manteniendo) return;
 
     const nuevo = Math.min(1, this.progreso + delta / m.duracion);
     this.escena.estado.set(`mision_progreso_${m.id}`, nuevo);
     this.barra.valor(nuevo);
     if (nuevo >= 1) this.completar();
+  }
+
+  // Pose de la tarea mientras se mantiene Z (campo "pose" de la misión, ver data/misiones.js).
+  // Al soltar (o al completarla) vuelve a dejar al jugador como y donde estaba.
+  actualizarPose(m, activa) {
+    const j = this.escena.jugador;
+    if (activa && m?.pose && !this.poseGuardada) {
+      if (!j.ponerPose || !j.scene.textures.exists(`${j.clave}_${m.pose.nombre}`)) return;
+      this.poseGuardada = { x: j.x, y: j.y, direccion: j.direccion, extra: j.profundidadExtra, cuerpo: j.body.enable };
+      j.body.setVelocity(0, 0);
+      j.guiado = true; // quieto mientras hace la tarea
+      if (m.pose.x !== undefined) {
+        j.body.enable = false;
+        j.setPosition(m.pose.x * ESCALA, m.pose.y * ESCALA);
+      }
+      j.profundidadExtra = m.pose.profundidad ?? 0;
+      j.ponerPose(m.pose.nombre);
+      this.flecha.g.setVisible(false); // que no le tape la cara mientras hace la tarea
+    } else if (!activa && this.poseGuardada) {
+      const g = this.poseGuardada;
+      this.poseGuardada = null;
+      j.quitarPose();
+      j.setPosition(g.x, g.y);
+      j.body.enable = g.cuerpo;
+      j.body.reset(g.x, g.y);
+      j.profundidadExtra = g.extra;
+      j.guiado = false;
+      j.mirar(g.direccion);
+      if (this.objetivo) this.flecha.g.setVisible(true);
+    }
   }
 
   // Para misiones de tipo "interactuar": la escena avisa cuando se interactúa con algo.
@@ -71,6 +105,7 @@ export class Misiones {
   // Quita la misión activa sin completarla (p. ej. al empezar un final).
   ocultar() {
     if (!this.activa) return;
+    this.actualizarPose(this.activa, false);
     this.activa = null;
     this.objetivo = null;
     this.escena.estado.set("mision_activa", null);
@@ -81,6 +116,7 @@ export class Misiones {
 
   async completar() {
     const m = this.activa;
+    this.actualizarPose(m, false);
     this.activa = null;
     this.objetivo = null;
     this.escena.estado.set("mision_activa", null);

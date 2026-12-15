@@ -41,13 +41,16 @@ export const PACIENCIA = {
   maximo: 100,
   duracionMs: 90 * 1000,            // tiempo en bajar de lleno a 0 (1 minuto y medio)
   alAgotarse: "paciencia_agotada",  // cutscene que se lanza al llegar a 0
-  // Se recupera manteniendo Z delante de estos objetos (el PC).
-  puntosRecarga: ["escritorio_vicenku"],
-  recargaPorSegundo: 15             // puntos de paciencia por segundo mientras se mantiene Z
+  // Se recupera manteniendo Z delante de estos objetos.
+  puntosRecarga: ["escritorio_vicenku", "silla_vicenku"], // el PC y su silla
+  recargaPorSegundo: 15,            // puntos de paciencia por segundo mientras se mantiene Z
+  // Pose mientras se recarga: sentado en la silla gamer mirando al PC (mismo sitio que en conectarDiscord).
+  // Al soltar Z vuelve a donde estaba. null = sin pose.
+  poseRecarga: { nombre: "sentado", x: 186, y: 229, profundidad: 40, direccion: "derecha" }
 };
 
 // Ficheros de diálogo que se cargan al arrancar (carpeta /dialogos, sin extensión).
-export const FICHEROS_DIALOGO = ["casa", "personajes", "historia", "combate_romi", "combate_romi_furiosa", "equipo", "eventos"];
+export const FICHEROS_DIALOGO = ["casa", "personajes", "historia", "combate_romi", "combate_romi_furiosa", "equipo", "eventos", "final2"];
 
 // Capas de dibujo fijas. Los objetos del mundo usan su coordenada Y como profundidad.
 export const CAPAS = {

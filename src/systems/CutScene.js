@@ -86,6 +86,8 @@ export class CutScene {
       case "colocar": return this.colocar(p.actor, p.x, p.y, p.direccion);
       case "noche": return this.noche(p.activa ?? true);
       case "profundidad": return this.profundidad(p.actor, p.extra);
+      case "sentar": return this.sentar(p.actor, p.sentado ?? true);
+      case "pose": return this.pose(p.actor, p.nombre ?? null);
       case "textoPantalla": return this.textoPantalla(p.texto, p.duracion, p.volver ?? true);
       case "colisiones": return this.colisiones(p.actor, p.activas ?? true);
       case "cambiarEscena": return this.cambiarEscena(p.escena, p.datos);
@@ -295,6 +297,7 @@ export class CutScene {
   // para poder sacarlo primero de encima del mueble.
   tumbar(actor, tumbado = true) {
     const a = this.actor(actor);
+    a.levantarse?.();
     a.setAngle(tumbado ? -90 : 0);
     a.profundidadExtra = tumbado ? 200 : 0;
     if (tumbado) a.body.enable = false;
@@ -345,6 +348,22 @@ export class CutScene {
   }
 
   // Dibuja a un actor por encima de lo que tenga cerca (p. ej. sentado en una silla).
+  // Sienta a un actor en su silla (pose "<clave>_sentado" y por encima de la silla) o lo levanta.
+  sentar(actor, sentado = true) {
+    const a = this.actor(actor);
+    a.sentar(sentado);
+    a.profundidadExtra = sentado ? 40 : 0;
+    return Promise.resolve();
+  }
+
+  // Pone a un actor una pose de un frame ("<clave>_<nombre>", ver POSES) o se la quita (nombre null).
+  pose(actor, nombre = null) {
+    const a = this.actor(actor);
+    if (nombre) a.ponerPose(nombre);
+    else a.quitarPose();
+    return Promise.resolve();
+  }
+
   profundidad(actor, extra = 0) {
     this.actor(actor).profundidadExtra = extra;
     return Promise.resolve();
@@ -378,7 +397,7 @@ export class CutScene {
   }
 
   // Pasa a otra escena (otra fase, mapa o el menú). La cutscene termina aquí.
-  cambiarEscena(clave, datos) {
+  cambiarEscena(clave, datos = {}) {  // {} por defecto: Phaser reutiliza datos antiguos si no se pasan
     this.escena.bloqueos.desbloquear("cutscene");
     this.activa = false;
     this.escena.scene.start(clave, datos);

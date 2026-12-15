@@ -1,4 +1,4 @@
-import { OBJETOS, PERSONAJES, FONDOS } from "../config/assets.js";
+import { OBJETOS, PERSONAJES, FONDOS, COMBATE, INTERFAZ, POSES } from "../config/assets.js";
 
 // Todo lo relacionado con texturas: carga de PNG y creación de placeholders.
 // El resto del código solo pide "la textura X" y no sabe si es un PNG o un dibujo provisional.
@@ -11,8 +11,13 @@ export const Graficos = {
     for (const [clave, def] of Object.entries(OBJETOS)) {
       if (def.ruta) escena.load.image(clave, def.ruta);
     }
-    for (const [clave, def] of Object.entries(FONDOS)) {
+    for (const [clave, def] of Object.entries({ ...FONDOS, ...INTERFAZ, ...POSES })) {
       if (def.ruta) escena.load.image(clave, def.ruta);
+    }
+    for (const [clave, def] of Object.entries(COMBATE)) {
+      if (!def.ruta) continue;
+      if (def.anchoFrame) escena.load.spritesheet(clave, def.ruta, { frameWidth: def.anchoFrame, frameHeight: def.altoFrame });
+      else escena.load.image(clave, def.ruta);
     }
     for (const [clave, def] of Object.entries(PERSONAJES)) {
       if (def.ruta) {
@@ -39,7 +44,10 @@ export const Graficos = {
       const inicio = fila * def.frames;
       escena.anims.create({
         key: nombre,
-        frames: escena.anims.generateFrameNumbers(clave, { start: inicio, end: inicio + def.frames - 1 }),
+        // "secuencia" (opcional): orden de los frames dentro de la fila, p. ej. [0, 1, 2, 1].
+        frames: def.secuencia
+          ? escena.anims.generateFrameNumbers(clave, { frames: def.secuencia.map((f) => inicio + f) })
+          : escena.anims.generateFrameNumbers(clave, { start: inicio, end: inicio + def.frames - 1 }),
         frameRate: 6,
         repeat: -1
       });
@@ -50,7 +58,7 @@ export const Graficos = {
   frameQuieto(clave, direccion) {
     const def = PERSONAJES[clave];
     if (!def) throw new Error(`Falta el personaje "${clave}" en PERSONAJES (src/config/assets.js)`);
-    return DIRECCIONES.indexOf(direccion) * def.frames;
+    return DIRECCIONES.indexOf(direccion) * def.frames + (def.quieto ?? 0);
   },
 
   // Dibuja una hoja de sprites provisional: muñeco con cabeza, ojos según la dirección y piernas que se mueven.

@@ -19,12 +19,13 @@ Los diálogos se leen de ficheros `.txt`, así que el juego necesita un servidor
 | X / Shift | Mantener para correr, y mostrar el texto de golpe |
 | C / Ctrl | Reservado para el menú |
 | I | Menú de equipo (1 arma y 2 objetos de defensa) |
-| Esc | Volver al menú de inicio |
+| Esc | Menú de pausa (continuar, opciones, salir al menú) |
 | F2 | Depuración: colisiones (rojo), zonas de interacción (amarillo), disparadores (cian) y posición en el plano |
 | F3 | Pruebas: completa la misión actual al instante |
 | F4 | Pruebas: vacía la paciencia de Romi (lanza los finales) |
-| F5 (en el menú) | Pruebas: combate del final 2 (Romi, se gana perdonando) |
-| F6 (en el menú) | Pruebas: combate del final 1 (Romi furiosa, se gana luchando) |
+| F5 (en el menú) | Pruebas: combate del final 1 (Romi, se gana perdonando) |
+| F6 (en el menú) | Pruebas: combate del final 2 (Romi furiosa, se gana luchando) |
+| F8 (en el menú) | Pruebas: empieza directamente en la fase de misiones |
 
 Las teclas se cambian en `src/config/controles.js`.
 

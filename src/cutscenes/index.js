@@ -7,6 +7,7 @@ import { cocinarEspaguetis } from "./cocinarEspaguetis.js";
 import { conectarDiscord } from "./conectarDiscord.js";
 import { sebasDejaPlatos, finDelDia, irAlBano } from "./fase1.js";
 import { sergioAsoma, radioApagar, radioEncender } from "./eventos.js";
+import { atajoMisiones } from "./atajos.js";
 import { pacienciaAgotada, golpearPuerta, recuperarCuerpo, epilogoRomi, epilogoFuriosa } from "./finales.js";
 
 export const CUTSCENES = {
@@ -20,6 +21,7 @@ export const CUTSCENES = {
   paciencia_agotada: pacienciaAgotada,
   golpear_puerta: golpearPuerta,
   recuperar_cuerpo: recuperarCuerpo,
+  atajo_misiones: atajoMisiones,
   epilogo_romi: epilogoRomi,
   epilogo_furiosa: epilogoFuriosa,
   sergio_asoma: sergioAsoma,

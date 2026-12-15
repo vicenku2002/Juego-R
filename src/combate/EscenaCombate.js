@@ -1,4 +1,6 @@
 import { CAPAS, DIALOGO, PANTALLA } from "../config/constantes.js";
+import { Graficos } from "../systems/Graficos.js";
+import { COMBATE } from "../config/assets.js";
 import { Controles } from "../systems/Controles.js";
 import { Bloqueos } from "../systems/Bloqueos.js";
 import { CajaDialogo } from "../ui/CajaDialogo.js";
@@ -19,12 +21,13 @@ import { Sonido } from "../systems/Sonido.js";
 //
 // Uso: this.scene.start("Combate", { enemigo: "romi" })   (enemigos en src/data/enemigos/)
 
+// icono: frame de assets/combate/iconos_botones.png
 const BOTONES = [
-  { id: "atacar", texto: "ATACAR" },
-  { id: "actuar", texto: "ACTUAR" },
-  { id: "objeto", texto: "OBJETO" },
-  { id: "piedad", texto: "PIEDAD" },
-  { id: "defender", texto: "DEFENDER" }
+  { id: "atacar", icono: 0, texto: "ATACAR" },
+  { id: "actuar", icono: 1, texto: "ACTUAR" },
+  { id: "objeto", icono: 2, texto: "OBJETO" },
+  { id: "piedad", icono: 3, texto: "PIEDAD" },
+  { id: "defender", icono: 4, texto: "DEFENDER" }
 ];
 const VIDA_MAX = 30; // vida de Vicenku en los combates
 const CAJA = { x: 220, y: 95, ancho: 200, alto: 140 };
@@ -41,6 +44,8 @@ export class EscenaCombate extends Phaser.Scene {
   create(datos) {
     this.datos = datos || {};
     this.enemigo = ENEMIGOS[this.datos.enemigo || "romi"];
+    // Música del combate (en bucle: al acabar vuelve a empezar). Sin "musica" en el enemigo, silencio.
+    this.musica = this.enemigo.musica ? Sonido.musica(this, this.enemigo.musica, { bucle: true }) : null;
     this.dialogos = this.registry.get("dialogos");
     this.controles = new Controles(this);
     this.bloqueos = new Bloqueos();
@@ -67,16 +72,73 @@ export class EscenaCombate extends Phaser.Scene {
   // ---------- Montaje ----------
 
   crearEscenario() {
-    const g = this.add.graphics();
-    g.fillStyle(0x140b24, 1).fillRect(0, 0, PANTALLA.ancho, 276);
-    g.lineStyle(1, 0x3a2360, 0.6);
-    for (let x = 0; x <= PANTALLA.ancho; x += 40) g.lineBetween(x, 0, x, 276);
-    for (let y = 0; y <= 276; y += 40) g.lineBetween(0, y, PANTALLA.ancho, y);
+    if (this.textures.exists("fondo_combate")) {
+      // Baldosa de garabatos que se desplaza despacio en diagonal.
+      const fondo = this.add.tileSprite(0, 0, PANTALLA.ancho, 276, "fondo_combate").setOrigin(0, 0).setTileScale(2);
+      this.tweens.add({ targets: fondo, tilePositionX: 128, tilePositionY: 128, duration: 12000, repeat: -1 });
+    } else {
+      const g = this.add.graphics();
+      g.fillStyle(0x140b24, 1).fillRect(0, 0, PANTALLA.ancho, 276);
+      g.lineStyle(1, 0x3a2360, 0.6);
+      for (let x = 0; x <= PANTALLA.ancho; x += 40) g.lineBetween(x, 0, x, 276);
+      for (let y = 0; y <= 276; y += 40) g.lineBetween(0, y, PANTALLA.ancho, y);
+    }
 
-    this.spriteJugador = this.add.sprite(100, 220, "jugador", 2 * 4).setOrigin(0.5, 1).setScale(2);
-    this.spriteEnemigo = this.add.sprite(540, 220, this.enemigo.textura, 1 * 4).setOrigin(0.5, 1).setScale(2);
-    this.tweens.add({ targets: this.spriteJugador, y: 216, duration: 700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-    this.tweens.add({ targets: this.spriteEnemigo, y: 215, duration: 550, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    this.spriteJugador = this.crearSpriteJugador();
+    this.spriteEnemigo = this.crearSpriteEnemigo();
+    if (!this.spriteJugador.anims.isPlaying) {
+      this.tweens.add({ targets: this.spriteJugador, y: 216, duration: 700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    }
+    if (!this.spriteEnemigo.anims.isPlaying) {
+      this.tweens.add({ targets: this.spriteEnemigo, y: 215, duration: 550, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    }
+  }
+
+  // Enemigo: su sprite grande de combate ("spriteCombate", 2 frames en bucle) o, si no hay PNG,
+  // el del mapa mirando a la izquierda.
+  crearSpriteEnemigo() {
+    const clave = this.enemigo.spriteCombate;
+    const def = COMBATE[clave];
+    if (def && this.textures.exists(clave)) {
+      const anim = `${clave}_idle`;
+      if (!this.anims.exists(anim)) {
+        this.anims.create({ key: anim, frames: this.anims.generateFrameNumbers(clave), frameRate: def.fps ?? 2, repeat: -1 });
+      }
+      return this.add.sprite(530, 239, clave, 0).setOrigin((def.anclaX ?? def.anchoFrame / 2) / def.anchoFrame, 1).setScale(def.escala ?? 1.25).play(anim);
+    }
+    const t = this.enemigo.textura;
+    return this.add.sprite(540, 220, t, Graficos.frameQuieto(t, "izquierda")).setOrigin(0.5, 1).setScale(2);
+  }
+
+  // Pone al enemigo una pose de un frame (COMBATE[clave]) o, con null, vuelve a su idle.
+  poseEnemigo(clave) {
+    const s = this.spriteEnemigo;
+    const idle = this.enemigo.spriteCombate;
+    const def = COMBATE[clave ?? idle];
+    if (!def || !this.textures.exists(clave ?? idle)) return;
+    s.setOrigin((def.anclaX ?? def.anchoFrame / 2) / def.anchoFrame, 1).setScale(def.escala ?? 1.25);
+    if (clave) {
+      s.anims.stop();
+      s.setTexture(clave, 0);
+    } else if (s.texture.key !== idle) {
+      s.setTexture(idle, 0).play(`${idle}_idle`);
+    }
+  }
+
+  // Vicenku en combate: su sprite grande de 2 frames (respira con el espadón al hombro).
+  // Si no hay PNG, usa el del mapa mirando a la derecha.
+  crearSpriteJugador() {
+    if (this.textures.exists("jugador_combate")) {
+      if (!this.anims.exists("jugador_combate_idle")) {
+        this.anims.create({
+          key: "jugador_combate_idle",
+          frames: this.anims.generateFrameNumbers("jugador_combate", { start: 0, end: 1 }),
+          frameRate: 2, repeat: -1
+        });
+      }
+      return this.add.sprite(120, 239, "jugador_combate", 0).setOrigin(0.5, 1).setScale(COMBATE.jugador_combate.escala ?? 1.25).play("jugador_combate_idle");
+    }
+    return this.add.sprite(100, 220, "jugador", Graficos.frameQuieto("jugador", "derecha")).setOrigin(0.5, 1).setScale(2);
   }
 
   crearInterfaz() {
@@ -96,8 +158,10 @@ export class EscenaCombate extends Phaser.Scene {
     this.botones = BOTONES.map((b, i) => {
       const x = 22 + i * 122;
       const marco = this.add.rectangle(x, 282, 110, 26, 0x000000).setOrigin(0, 0).setStrokeStyle(2, 0xff9933);
-      const texto = this.add.text(x + 55, 295, b.texto, { ...estilo, fontSize: "15px", color: "#ff9933" }).setOrigin(0.5);
-      return { ...b, marco, texto };
+      const hayIcono = this.textures.exists("iconos_botones");
+      const icono = hayIcono ? this.add.image(x + 14, 295, "iconos_botones", b.icono).setScale(2).setTint(0xff9933) : null;
+      const texto = this.add.text(x + (hayIcono ? 64 : 55), 295, b.texto, { ...estilo, fontSize: "15px", color: "#ff9933" }).setOrigin(0.5);
+      return { ...b, marco, texto, icono };
     });
 
     // Panel de texto / submenús
@@ -185,6 +249,7 @@ export class EscenaCombate extends Phaser.Scene {
         await this.texto(d.revisar);
         return null;
       }
+      if (acto.sprite) this.poseActo(acto.sprite);
       await this.texto(acto.dialogo);
       this.actoActual = Math.min(this.actoActual + 1, this.enemigo.actos.length);
       const sube = acto.piedad ?? this.enemigo.piedadPorActo;
@@ -211,6 +276,7 @@ export class EscenaCombate extends Phaser.Scene {
     }
     if (boton === "defender") {
       this.defendiendo = true;
+      this.poseDefensa();
       Sonido.tocar(this, "defender");
       this.textoPanel.setText("* Vicenku se protege.");
       await this.esperar(700);
@@ -227,8 +293,10 @@ export class EscenaCombate extends Phaser.Scene {
       : this.piedad >= 100;
     if (final) this.finalHecho = true;
 
-    if (reaccion) await this.bocadillo(this.dialogos.obtener(reaccion));
-    else {
+    if (reaccion) {
+      await this.bocadillo(this.dialogos.obtener(reaccion));
+      this.volverAlIdle(0); // fin de la pose del acto (si la había), tras la reacción de Romi
+    } else {
       const cajas = this.dialogos.obtener(d.turno);
       await this.bocadillo([cajas[this.ronda % cajas.length]]);
     }
@@ -236,7 +304,9 @@ export class EscenaCombate extends Phaser.Scene {
 
     const ataque = final ? this.enemigo.ataqueFinal : this.enemigo.ataques[this.ronda % this.enemigo.ataques.length];
     const sobrevive = await this.esquivar(ataque);
+    this.poseEnemigo(null); // vuelve a su idle
     this.defendiendo = false;
+    this.volverAlIdle(0);
     if (!final) this.ronda++;
     if (!sobrevive) return this.derrota();
     if (final && !this.pelea) return this.victoria();
@@ -290,6 +360,8 @@ export class EscenaCombate extends Phaser.Scene {
       const activo = i === this.seleccion && this.modo === "botones";
       b.texto.setColor(activo ? "#ffff00" : "#ff9933");
       b.marco.setStrokeStyle(2, activo ? 0xffff00 : 0xff9933);
+      // El corazón se pone encima del icono del botón elegido.
+      b.icono?.setTint(activo ? 0xffff00 : 0xff9933).setVisible(!activo);
     });
     const b = this.botones[this.seleccion];
     if (this.modo === "botones") this.corazonMenu.setPosition(b.marco.x + 12, b.marco.y + 13);
@@ -348,6 +420,73 @@ export class EscenaCombate extends Phaser.Scene {
     g.fillStyle(0xffffff, 1).fillRect(x + w * this.cursorAtaque - 3, y - 4, 6, h + 8);
   }
 
+  // Tajo sobre el enemigo: sprite "corte" (3 frames) o, sin PNG, una barra blanca.
+  efectoCorte(x, y) {
+    if (this.textures.exists("corte")) {
+      if (!this.anims.exists("corte")) {
+        this.anims.create({ key: "corte", frames: this.anims.generateFrameNumbers("corte", { start: 0, end: 2 }), frameRate: 14 });
+      }
+      const s = this.add.sprite(x, y, "corte", 0).setScale(2).setDepth(70).play("corte");
+      return new Promise((r) => s.once("animationcomplete", () => { s.destroy(); r(); }));
+    }
+    const corte = this.add.rectangle(x, y, 6, 80, 0xffffff).setAngle(30).setDepth(70);
+    return new Promise((r) => this.tweens.add({ targets: corte, alpha: 0, scaleY: 1.4, duration: 300, onComplete: () => { corte.destroy(); r(); } }));
+  }
+
+  // Vicenku levanta el espadón y lanza el tajo (sprite "jugador_ataque"). Se queda en el tajo
+  // hasta volverAlIdle(). Sin PNG no hace nada.
+  async animarAtaqueJugador() {
+    const s = this.spriteJugador;
+    if (!this.textures.exists("jugador_ataque") || s.texture.key !== "jugador_combate") return;
+    // Mismo pie de atrás que el idle: el centro del idle (75 de 150) cae en el píxel 75 de 260.
+    s.anims.stop();
+    s.setTexture("jugador_ataque", 0).setOrigin(75 / 260, 1);
+    await new Promise((r) => this.time.delayedCall(260, r));
+    s.setFrame(1);
+    this.cameras.main.shake(120, 0.004);
+  }
+
+  // Vicenku se cubre con el espadón (sprite "jugador_defensa") hasta volverAlIdle().
+  poseDefensa() {
+    const s = this.spriteJugador;
+    if (!this.textures.exists("jugador_defensa") || !this.textures.exists("jugador_combate")) return;
+    s.anims.stop();
+    s.setTexture("jugador_defensa").setOrigin(75 / 170, 1);
+  }
+
+  // Vicenku de rodillas al perder (COMBATE.jugador_derrota). Devuelve false si no hay PNG.
+  poseDerrota() {
+    const s = this.spriteJugador;
+    const def = COMBATE.jugador_derrota;
+    if (!def || !this.textures.exists("jugador_derrota") || !this.textures.exists("jugador_combate")) return false;
+    this.tweens.killTweensOf(s);
+    s.anims.stop();
+    s.setTexture("jugador_derrota").setOrigin(def.anclaX / def.anchoFrame, 1).setScale(def.escala ?? 1).setX(140).clearTint().setAlpha(1);
+    return true;
+  }
+
+  // Pose de un acto de ACTUAR: todos los frames de la hoja en bucle hasta volverAlIdle().
+  poseActo(clave) {
+    const s = this.spriteJugador;
+    const def = COMBATE[clave];
+    if (!def || !this.textures.exists(clave) || !this.textures.exists("jugador_combate")) return;
+    const anim = `${clave}_bucle`;
+    if (!this.anims.exists(anim)) {
+      this.anims.create({ key: anim, frames: this.anims.generateFrameNumbers(clave), frameRate: def.fps ?? 2, repeat: -1 });
+    }
+    s.anims.stop();
+    s.setTexture(clave, 0).setOrigin((def.anclaX ?? def.anchoFrame / 2) / def.anchoFrame, 1).play(anim);
+  }
+
+  // Vuelve al idle desde el ataque, la defensa o un acto (tras "espera" ms).
+  volverAlIdle(espera = 250) {
+    const s = this.spriteJugador;
+    if (!this.textures.exists("jugador_combate") || s.texture.key === "jugador_combate") return;
+    const volver = () => s.setTexture("jugador_combate", 0).setOrigin(0.5, 1).play("jugador_combate_idle");
+    if (espera > 0) this.time.delayedCall(espera, volver);
+    else volver();
+  }
+
   async golpe(precision) {
     this.modo = "nada";
     this.graficoAtaque.setVisible(false);
@@ -355,10 +494,10 @@ export class EscenaCombate extends Phaser.Scene {
     const maximo = this.enemigo.danioJugador ?? 0;
     const danio = precision < 0.05 ? 0 : Math.round(maximo * (0.35 + 0.65 * precision) * this.equipo.multiplicadorAtaque);
     // Efecto de corte y "0" de daño: Vicenku no quiere hacerle daño.
+    await this.animarAtaqueJugador();
     Sonido.tocar(this, "ataque");
-    const corte = this.add.rectangle(this.spriteEnemigo.x, this.spriteEnemigo.y - 60, 6, 80, 0xffffff).setAngle(30).setDepth(70);
-    await new Promise((r) => this.tweens.add({ targets: corte, alpha: 0, scaleY: 1.4, duration: 300, onComplete: r }));
-    corte.destroy();
+    await this.efectoCorte(this.spriteEnemigo.x, this.spriteEnemigo.y - 60);
+    this.volverAlIdle();
     Sonido.tocar(this, danio > 0 ? "golpe_enemigo" : maximo > 0 ? "fallo" : "golpe_enemigo", { volumen: danio > 0 || maximo > 0 ? 1 : 0.4 });
     if (danio > 0) {
       this.vidaEnemigo = Math.max(0, this.vidaEnemigo - danio);
@@ -387,6 +526,7 @@ export class EscenaCombate extends Phaser.Scene {
     this.corazon.setVisible(true).setAlpha(1).setPosition(CAJA.x + CAJA.ancho / 2, CAJA.y + CAJA.alto / 2);
     this.invulnerable = 0;
     const Clase = ATAQUES[def.id];
+    this.poseEnemigo(this.enemigo.posesAtaque?.[def.id]);
     this.ataque = new Clase(this, this.caja, def);
     return new Promise((r) => (this.resolverEsquivar = r));
   }
@@ -452,9 +592,11 @@ export class EscenaCombate extends Phaser.Scene {
 
   async victoria() {
     this.modo = "nada";
+    Sonido.parar(this, this.musica, 800);
     Sonido.tocar(this, "victoria");
     this.textoPanel.setText("");
     this.tweens.killTweensOf(this.spriteEnemigo);
+    this.poseEnemigo(this.enemigo.poseDerrota ?? null); // el enemigo se rinde
     await this.texto(this.enemigo.dialogos.victoria);
     this.cameras.main.fadeOut(1200, 0, 0, 0);
     await this.esperar(1300);
@@ -466,24 +608,29 @@ export class EscenaCombate extends Phaser.Scene {
         fontFamily: FUENTE, fontSize: "40px", color: "#ffffff" }).setOrigin(0.5).setAlpha(0);
       await new Promise((r) => this.tweens.add({ targets: t, alpha: 1, duration: 800, hold: 2200, yoyo: true, onComplete: r }));
     }
-    this.scene.start(g.escena, g.datos);
+    this.scene.start(g.escena, g.datos ?? {});
   }
 
   async derrota() {
     this.modo = "nada";
+    Sonido.parar(this, this.musica, 500);
     Sonido.tocar(this, "derrota");
+    const rendido = this.poseDerrota(); // Vicenku cae de rodillas
+    if (rendido) await this.esperar(1400);
     this.cameras.main.fadeOut(800, 0, 0, 0);
     await this.esperar(900);
     this.children.list.slice().forEach((o) => o !== this.cajaDialogo.contenedor && o.setVisible && o.setVisible(false));
     this.cameras.main.fadeIn(500, 0, 0, 0);
-    this.add.text(PANTALLA.ancho / 2, 120, "VICENKU NO PUEDE MÁS", {
+    // Con la pose de derrota: título arriba, Vicenku a la derecha y las opciones a la izquierda.
+    if (rendido) this.spriteJugador.setPosition(465, 290).setScale(1).setVisible(true);
+    this.add.text(PANTALLA.ancho / 2, rendido ? 50 : 120, "VICENKU NO PUEDE MÁS", {
       fontFamily: FUENTE, fontSize: "34px", color: "#ffffff"
     }).setOrigin(0.5);
     await this.texto(this.enemigo.dialogos.derrota);
     this.opcionesPanel = [];
     const opciones = ["Reintentar", "Volver al menú"];
     this.opcionesFin = opciones.map((o, i) =>
-      this.add.text(PANTALLA.ancho / 2 - 90, 220 + i * 44, o, { fontFamily: FUENTE, fontSize: "26px", color: "#ffffff" })
+      this.add.text(rendido ? 70 : PANTALLA.ancho / 2 - 90, (rendido ? 160 : 220) + i * 44, o, { fontFamily: FUENTE, fontSize: "26px", color: "#ffffff" })
     );
     this.corazonMenu.setVisible(true);
     this.seleccionFin = 0;
@@ -543,7 +690,7 @@ export class EscenaCombate extends Phaser.Scene {
           Sonido.tocar(this, "menu_confirmar");
           this.modo = "nada";
           if (this.seleccionFin === 0) this.scene.restart(this.datos);
-          else this.scene.start("Menu");
+          else this.scene.start("Menu", {});
         }
         break;
       }
@@ -558,7 +705,7 @@ export class EscenaCombate extends Phaser.Scene {
   }
 
   bocadillo(cajas) {
-    return new Bocadillo(this, this.spriteEnemigo, cajas, { esperarConfirmar: true, alturaExtra: 10 }).mostrar();
+    return new Bocadillo(this, this.spriteEnemigo, cajas, { esperarConfirmar: true, lado: "izquierda" }).mostrar();
   }
 
   esperar(ms) {

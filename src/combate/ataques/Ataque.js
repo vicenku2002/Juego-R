@@ -66,6 +66,15 @@ export class Ataque {
     });
   }
 
+  // Sprite de un PNG del combate (ver COMBATE en config/assets.js) si está cargado; si no, null y
+  // el ataque dibuja su forma provisional. Los PNG son pequeños y se agrandan con "escala" (pixel art).
+  imagen(clave, x, y, { frame = 0, escala = 2, tinte = null } = {}) {
+    if (!this.escena.textures.exists(clave)) return null;
+    const o = this.escena.add.sprite(x, y, clave, frame).setScale(escala);
+    if (tinte !== null) o.setTint(tinte);
+    return o;
+  }
+
   // Para rellenar en cada ataque.
   actualizar(delta) {}
 

@@ -12,6 +12,7 @@ export class Personaje extends Phaser.Physics.Arcade.Sprite {
     this.nombre = opciones.nombre || clave;
     this.objetivo = null; // movimiento guiado (cutscenes)
     this.profundidadExtra = 0; // para dibujarlo por encima de algo (p. ej. tumbado en la cama)
+    this.pose = null;          // pose de un frame puesta ("sentado", "sarten"...; ver ponerPose)
 
     escena.add.existing(this);
     escena.physics.add.existing(this);
@@ -29,6 +30,11 @@ export class Personaje extends Phaser.Physics.Arcade.Sprite {
 
   // Cambia la dirección y pone la animación adecuada.
   mirar(direccion, andando = false) {
+    if (this.pose) {
+      // Con una pose no se gira: la conserva. Si echa a andar, la quita.
+      if (!andando) { this.direccion = direccion; return; }
+      this.levantarse();
+    }
     this.direccion = direccion;
     if (andando) {
       this.anims.play(`${this.clave}_andar_${direccion}`, true);
@@ -37,6 +43,34 @@ export class Personaje extends Phaser.Physics.Arcade.Sprite {
       this.setFrame(Graficos.frameQuieto(this.clave, direccion));
     }
   }
+
+  // Pone una pose de un solo frame: la textura "<clave>_<nombre>" (ver POSES en config/assets.js).
+  // Si no existe ese PNG no cambia nada. Devuelve true si la ha puesto.
+  ponerPose(nombre) {
+    const textura = `${this.clave}_${nombre}`;
+    if (!this.scene.textures.exists(textura)) return false;
+    this.anims.stop();
+    this.setTexture(textura);
+    this.pose = nombre;
+    return true;
+  }
+
+  // Quita la pose y vuelve a su sprite normal, mirando a donde miraba.
+  quitarPose() {
+    if (!this.pose) return;
+    this.pose = null;
+    this.setTexture(this.clave, Graficos.frameQuieto(this.clave, this.direccion));
+  }
+
+  // Sentado en su silla (pose "sentado": Vicenku mira a la derecha, Sebas a la izquierda).
+  sentar(valor = true) {
+    if (valor) this.ponerPose("sentado");
+    else this.quitarPose();
+  }
+
+  get sentado() { return !!this.pose; }
+
+  levantarse() { this.quitarPose(); }
 
   // Mira hacia otro objeto o punto.
   mirarHacia(objetivo) {
@@ -69,7 +103,7 @@ export class Personaje extends Phaser.Physics.Arcade.Sprite {
   preUpdate(tiempo, delta) {
     super.preUpdate(tiempo, delta);
     if (this.objetivo) this.avanzarHaciaObjetivo(delta);
-    this.setDepth(this.y + this.profundidadExtra);
+    this.setDepth(this.y + this.profundidadExtra); // origen en los pies: se ordena por los pies
   }
 
   avanzarHaciaObjetivo(delta) {

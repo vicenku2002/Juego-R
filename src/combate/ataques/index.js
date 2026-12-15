@@ -17,7 +17,8 @@ class Tinta extends Ataque {
       const x = this.azar(c.x + 6, c.x + c.ancho - 6);
       const grande = this.d > 1 && Math.random() < 0.3;
       const r = grande ? 7 : 5;
-      const o = this.escena.add.circle(x, c.y + 4, r, grande ? 0x1a2a99 : 0x3a5cff).setStrokeStyle(1, 0xffffff);
+      const o = this.imagen("gota_tinta", x, c.y + 4, { escala: grande ? 2.6 : 2, tinte: grande ? 0x9aa8ff : null })
+        ?? this.escena.add.circle(x, c.y + 4, r, grande ? 0x1a2a99 : 0x3a5cff).setStrokeStyle(1, 0xffffff);
       const b = this.bala(o, { radio: r, vy: this.azar(110, 170) * Math.sqrt(this.d) });
       b.salpica = grande;
     });
@@ -27,7 +28,7 @@ class Tinta extends Ataque {
       const { x, y } = b.objeto;
       this.quitar(b);
       for (const vx of [-1, 1]) {
-        const g = this.escena.add.circle(x, y - 4, 3, 0x3a5cff);
+        const g = this.imagen("gotita", x, y - 4, { escala: 1.4, tinte: 0x3a5cff }) ?? this.escena.add.circle(x, y - 4, 3, 0x3a5cff);
         this.bala(g, { radio: 3, vx: vx * 120, vy: -110, vida: 900 }).gravedad = 260;
       }
     }
@@ -41,10 +42,13 @@ class Tinta extends Ataque {
 class Lapices extends Ataque {
   constructor(e, caja, o) { super(e, caja, 6500, o); this.lado = 1; }
   lapiz(x, y, vx, vy) {
-    const o = this.escena.add.container(x, y);
-    const cuerpo = this.escena.add.rectangle(0, 0, 30, 6, 0xffcc33).setStrokeStyle(1, 0x000000);
-    const punta = this.escena.add.triangle(19, 0, 0, -3, 0, 3, 6, 0, 0x333333);
-    o.add([cuerpo, punta]);
+    let o = this.imagen("lapices", x, y, { frame: Phaser.Math.Between(0, 3) });
+    if (!o) {
+      o = this.escena.add.container(x, y);
+      const cuerpo = this.escena.add.rectangle(0, 0, 30, 6, 0xffcc33).setStrokeStyle(1, 0x000000);
+      const punta = this.escena.add.triangle(19, 0, 0, -3, 0, 3, 6, 0, 0x333333);
+      o.add([cuerpo, punta]);
+    }
     o.rotation = Math.atan2(vy, vx);
     const horizontal = Math.abs(Math.cos(o.rotation)) > 0.7;
     this.bala(o, { forma: horizontal ? "rect" : "circulo", ancho: 36, alto: 6, radio: 6, vx, vy });
@@ -72,7 +76,29 @@ class Lapices extends Ataque {
 // 3. Pinceladas: primero un aviso tenue y luego una franja de pintura que barre la caja.
 //    Furiosa: salen de dos en dos (una vertical y otra horizontal) y más seguidas.
 class Pinceladas extends Ataque {
-  constructor(e, caja, o) { super(e, caja, 7000, o); this.avisos = []; }
+  constructor(e, caja, o) { super(e, caja, 7000, o); this.avisos = []; this.marcas = []; }
+
+  // La franja de pintura: PNG "pincelada" teñido (vertical; en horizontal se gira) o un rectángulo.
+  franja(x, y, vertical, color, grosor, largo) {
+    const o = this.imagen("pincelada", x, y, { tinte: color });
+    if (!o) return vertical ? this.escena.add.rectangle(x, y, grosor, largo, color) : this.escena.add.rectangle(x, y, largo, grosor, color);
+    o.setDisplaySize(grosor, largo);
+    if (!vertical) o.setAngle(-90);
+    return o;
+  }
+
+  // Marca que deja el pincel al pasar: crece detrás de la franja y se queda en la caja hasta el final
+  // del ataque. Es decorativa (no hace daño).
+  dejarMarca(b) {
+    const c = this.caja;
+    const m = b.marca;
+    const o = b.objeto;
+    const largo = b.vertical ? Math.min(c.alto, o.y - c.y) : Math.min(c.ancho, o.x - c.x);
+    if (largo <= 0) return;
+    m.setVisible(true);
+    if (b.vertical) { m.setPosition(m.x, c.y + largo / 2); m.setDisplaySize(b.grosor - 4, largo); }
+    else { m.setPosition(c.x + largo / 2, m.y); m.setDisplaySize(b.grosor - 4, largo); }
+  }
   trazo(vertical) {
     const c = this.caja;
     const color = Phaser.Utils.Array.GetRandom(COLORES);
@@ -90,11 +116,20 @@ class Pinceladas extends Ataque {
       aviso.destroy();
       if (this.terminado) return;
       const v = 650 * Math.sqrt(this.d);
-      if (vertical) this.bala(this.escena.add.rectangle(pos, c.y - 40, grosor, 80, color), { forma: "rect", ancho: grosor, alto: 80, vy: v });
-      else this.bala(this.escena.add.rectangle(c.x - 40, pos, 80, grosor, color), { forma: "rect", ancho: 80, alto: grosor, vx: v });
+      const b = vertical
+        ? this.bala(this.franja(pos, c.y - 40, true, color, grosor, 80), { forma: "rect", ancho: grosor, alto: 80, vy: v })
+        : this.bala(this.franja(c.x - 40, pos, false, color, grosor, 80), { forma: "rect", ancho: 80, alto: grosor, vx: v });
+      if (!b.activa) return;
+      const marca = this.franja(vertical ? pos : c.x, vertical ? c.y : pos, vertical, color, grosor, 1)
+        .setAlpha(0.35).setDepth(41).setVisible(false);
+      marca.esBala = true; // recortada a la caja como las balas
+      this.escena.alCrearBala?.(marca);
+      this.marcas.push(marca);
+      Object.assign(b, { marca, vertical, grosor });
     });
   }
   actualizar() {
+    for (const b of this.balas) if (b.marca && b.activa) this.dejarMarca(b);
     this.cada("trazo", 950 / this.d, () => {
       if (this.d > 1) { this.trazo(true); this.trazo(false); }
       else this.trazo(Math.random() < 0.4);
@@ -103,11 +138,21 @@ class Pinceladas extends Ataque {
   destruir() {
     super.destruir();
     this.avisos.forEach((a) => a.active && a.destroy());
+    // Las marcas de pintura se desvanecen al acabar el ataque.
+    const marcas = this.marcas.filter((m) => m.active);
+    if (marcas.length) this.escena.tweens.add({ targets: marcas, alpha: 0, duration: 500, onComplete: () => marcas.forEach((m) => m.destroy()) });
   }
 }
 
 // 4. Mini Kinders: cobayas marrones y blancas que cruzan la caja dando saltitos.
 export function dibujarCobaya(escena, x, y, lado, escala = 1) {
+  if (escena.textures.exists("cobaya")) {
+    if (!escena.anims.exists("cobaya_saltar")) {
+      escena.anims.create({ key: "cobaya_saltar", frames: escena.anims.generateFrameNumbers("cobaya", { start: 0, end: 1 }), frameRate: 8, repeat: -1 });
+    }
+    // El PNG mira a la izquierda: se voltea cuando va hacia la derecha.
+    return escena.add.sprite(x, y, "cobaya", 0).setScale(escala).setFlipX(lado > 0).play("cobaya_saltar");
+  }
   const o = escena.add.container(x, y);
   o.add(escena.add.ellipse(0, 0, 22, 14, 0x8b5a2b).setStrokeStyle(1, 0x000000));
   o.add(escena.add.ellipse(-3 * lado, 1, 10, 8, 0xffffff));
@@ -142,6 +187,22 @@ class Paleta extends Ataque {
   constructor(e, caja, o) {
     super(e, caja, 6500, o);
     this.angulo = 0;
+    this.pinceles = [];
+  }
+
+  // Pincel dibujado en cada origen (por encima del borde de la caja), apuntando hacia donde dispara.
+  pintarPincel(n, x, y, angulo) {
+    if (this.terminado) return;
+    if (!this.pinceles[n]) {
+      const p = this.imagen("pincel", x, y);
+      if (!p) return;
+      this.pinceles[n] = p.setOrigin(0.4, 0.95).setDepth(45);
+    }
+    this.pinceles[n].setPosition(x, y).setRotation(angulo - Math.PI / 2);
+  }
+  destruir() {
+    super.destruir();
+    this.pinceles.forEach((p) => p?.destroy());
   }
   actualizar(delta) {
     const c = this.caja;
@@ -149,11 +210,16 @@ class Paleta extends Ataque {
     const origenes = this.d > 1
       ? [{ x: c.x + 10, y: c.y + 6, fase: 0 }, { x: c.x + c.ancho - 10, y: c.y + 6, fase: Math.PI }]
       : [{ x: c.x + c.ancho / 2, y: c.y + 6, fase: 0 }];
+    const apunta = (og) => {
+      const centro = this.d > 1 ? Math.atan2(c.alto, (c.x + c.ancho / 2 - og.x) * 1.2) : Math.PI / 2;
+      return centro + Math.sin(this.angulo + og.fase) * 1.1;
+    };
+    origenes.forEach((og, n) => this.pintarPincel(n, og.x, og.y, apunta(og)));
     this.cada("chorro", 140, () => {
       for (const og of origenes) {
-        const centro = this.d > 1 ? Math.atan2(c.alto, (c.x + c.ancho / 2 - og.x) * 1.2) : Math.PI / 2;
-        const a = centro + Math.sin(this.angulo + og.fase) * 1.1;
-        const o = this.escena.add.circle(og.x, og.y, 4, Phaser.Utils.Array.GetRandom(COLORES));
+        const a = apunta(og);
+        const color = Phaser.Utils.Array.GetRandom(COLORES);
+        const o = this.imagen("gotita", og.x, og.y, { escala: 1.6, tinte: color }) ?? this.escena.add.circle(og.x, og.y, 4, color);
         const v = 150 * Math.sqrt(this.d);
         this.bala(o, { radio: 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v });
       }

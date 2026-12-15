@@ -1,4 +1,4 @@
-// Combate contra Romi furiosa (final 1). Mismo sistema que romi.js, pero en modo "pelea":
+// Combate contra Romi furiosa (final 2, el del corazón). Mismo sistema que romi.js, pero en modo "pelea":
 // la única forma de ganar es plantarle cara (ATACAR hasta dejarle la vida a 0).
 // Disculparse no sirve, y Piedad tampoco.
 //
@@ -16,6 +16,10 @@ export const ROMI_FURIOSA = {
   modo: "pelea",
   nombre: "Romi",
   textura: "romi",
+  musica: "combate_romi_furiosa", // música del combate en bucle (MUSICAS en config/sonidos.js)
+  spriteCombate: "romi_furiosa", // sprite grande del combate (COMBATE en config/assets.js); sin PNG usa "textura"
+  poseDerrota: "romi_furiosa_derrota", // pose de Romi al perder el combate
+  posesAtaque: { tinta: "romi_furiosa_tinta", lapices: "romi_furiosa_lapices", pinceladas: "romi_furiosa_pinceladas", paleta: "romi_furiosa_paleta", furiaCreativa: "romi_furiosa_final", cadenasKinder: "romi_furiosa_cadenas" }, // pose de Romi mientras dura cada ataque (por id de ataque)
   vida: 120,
   danioJugador: 18,
   danio: 6,

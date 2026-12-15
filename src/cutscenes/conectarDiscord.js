@@ -8,7 +8,7 @@ export async function conectarDiscord(c) {
   // Sentarse en la silla mirando al PC.
   await c.colisiones("jugador", false);
   await c.andar("jugador", [[186, 242], [186, 229]], 120);
-  await c.profundidad("jugador", 40);
+  await c.sentar("jugador");
   await c.mirar("jugador", "derecha");
   await c.dialogo("conectando_discord");
 
@@ -22,7 +22,7 @@ export async function conectarDiscord(c) {
 
   // Te levantas y te alejas del PC.
   await c.dialogo("levantarse_pc");
-  await c.profundidad("jugador", 0);
+  await c.sentar("jugador", false);
   await c.andar("jugador", [[186, 242], [160, 250]], 120);
   await c.colisiones("jugador", true);
   await c.bandera("romi_conectada");          // a partir de aquí Romi habla en bucle

@@ -24,8 +24,8 @@ const AJUSTES = {
   subidaEmbestida: 400
 };
 
-const MARRON = 0x8b5a2b;
-const BLANCO = 0xffffff;
+const MARRON = 0xcc813e; // mismo marrón que el PNG de Kinder
+const BLANCO = 0xfdfcee;
 
 export class CadenasKinder extends Ataque {
   constructor(e, caja, o) {
@@ -46,7 +46,7 @@ export class CadenasKinder extends Ataque {
     // Kinder gigante: la cabeza se ve por encima de la caja (detrás de ella).
     this.cabeza = this.crearCabeza(c.x + c.ancho / 2, c.y + 90).setDepth(35);
     this.extras.push(this.cabeza);
-    e.tweens.add({ targets: this.cabeza, y: c.y + 8, duration: 900, ease: "Back.easeOut" });
+    e.tweens.add({ targets: this.cabeza, y: c.y + (this.cabeza.desfase ?? 8), duration: 900, ease: "Back.easeOut" });
 
     // Boca: entra en la caja desde arriba (recortada a la caja). Su borde de abajo es "this.borde".
     this.boca = e.add.container(c.x + c.ancho / 2, c.y);
@@ -65,6 +65,14 @@ export class CadenasKinder extends Ataque {
 
   crearCabeza(x, y) {
     const e = this.escena;
+    if (e.textures.exists("kinder_cerrada")) {
+      // PNG: abre la boca en cuanto empieza a bajar hacia el corazón.
+      // Anclada por abajo (la barbilla): la boca queda justo encima de la caja y los ojos se ven.
+      const cabeza = e.add.image(x, y, "kinder_cerrada").setScale(1.3).setOrigin(0.5, 1);
+      cabeza.desfase = 14;
+      if (e.textures.exists("kinder_abierta")) e.time.delayedCall(900, () => cabeza.active && cabeza.setTexture("kinder_abierta"));
+      return cabeza;
+    }
     const o = e.add.container(x, y);
     o.add(e.add.ellipse(-48, -40, 30, 22, MARRON).setStrokeStyle(2, 0x000000));   // orejas
     o.add(e.add.ellipse(48, -40, 30, 22, MARRON).setStrokeStyle(2, 0x000000));
@@ -112,7 +120,11 @@ export class CadenasKinder extends Ataque {
         const t = i / pasos;
         const x = desde + (hx - desde) * t;
         const y = alto + (hy - alto) * t;
-        g.lineStyle(2, 0xbbbbbb, 1).strokeEllipse(x, y, 9, 6);
+        // Eslabón en pixel art: borde oscuro, metal claro y hueco (alternando tumbado y de pie).
+        const [w, h] = i % 2 ? [6, 10] : [10, 6];
+        g.fillStyle(0x1e1e23, 1).fillRect(x - w / 2, y - h / 2, w, h);
+        g.fillStyle(0xc8c8d2, 1).fillRect(x - w / 2 + 1, y - h / 2 + 1, w - 2, h - 2);
+        g.fillStyle(0x1e1e23, 1).fillRect(x - w / 2 + 3, y - h / 2 + 3, w - 6, h - 6);
       }
       g.fillStyle(0x888888, 1).fillCircle(fx, fy, 3);
     }

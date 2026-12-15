@@ -5,11 +5,11 @@ const RAPIDO = 900;
 
 // Misión del baño: Vicenku se sienta en el retrete y le pide a la cámara que se aparte.
 // La cámara se va, vuelve a asomarse con timidez y él se enfada. Después, la cutscene de Sebas.
-// (Sin animación de sentarse todavía: faltan los sprites.)
 export async function irAlBano(c) {
   const RETRETE = [293, 334];
   await c.colisiones("jugador", false);
-  await c.colocar("jugador", RETRETE[0], RETRETE[1], "abajo");
+  await c.colocar("jugador", RETRETE[0] + 5, RETRETE[1], "derecha"); // con el culo sobre la taza
+  await c.pose("jugador", "retrete"); // sentado con los pantalones bajados
   await c.profundidad("jugador", 30);
   await c.esperar(500);
   await c.bocadillo("jugador", "bano_aparta");
@@ -25,16 +25,19 @@ export async function irAlBano(c) {
   await c.camara(RETRETE[0] + 82, RETRETE[1] - 12, 1100);   // Vicenku entra en plano
   await c.esperar(300);
 
-  // Pillada.
-  await c.mirar("jugador", "abajo");
+  // Pillada: se enfada y grita a cámara con el puño en alto.
+  await c.pose("jugador", "retrete_enfadado");
   await c.temblor(250, 0.006);
   await c.bocadillo("jugador", "bano_enfadado", { letrasPorSegundo: 60, duracion: 1100 });
   await c.camara(RETRETE[0] + 135, RETRETE[1] - 12, 350); // se aparta corriendo
-  await c.esperar(1600);
+  await c.esperar(800);
+  await c.pose("jugador", "retrete"); // se calma cuando la cámara ya no mira
+  await c.esperar(800);
   await c.dialogo("bano_hecho");
 
   // Vuelve a estar de pie junto al retrete.
-  await c.profundidad("jugador", 0);
+  await c.pose("jugador", null);
+  await c.sentar("jugador", false);
   await c.colocar("jugador", 310, 332, "izquierda");
   await c.colisiones("jugador", true);
   await c.devolverCamara(800);
@@ -51,7 +54,7 @@ export async function sebasDejaPlatos(c) {
   sebas.callado = true; // deja de jugar
   await c.camaraA("sebas", 900);
   c.seguir("sebas");
-  await c.profundidad("sebas", 0); // se levanta de la silla
+  await c.sentar("sebas", false); // se levanta de la silla
   // De su cuarto al pasillo, al salón, a la cocina y al fregadero.
   await c.andar("sebas", [[250, 182], [250, 236], [300, 252], [360, 255], [395, 300], [395, 387], [240, 387]], RAPIDO);
   await c.mirar("sebas", "abajo");
@@ -62,7 +65,7 @@ export async function sebasDejaPlatos(c) {
   await c.andar("sebas", [[395, 387], [395, 300], [360, 255], [300, 252], [250, 236], [250, 182], [254, 149]], RAPIDO);
   // Se vuelve a sentar a jugar.
   await c.mirar("sebas", "izquierda");
-  await c.profundidad("sebas", 40);
+  await c.sentar("sebas");
   sebas.callado = false;
   await c.devolverCamara(1000);
   await c.dialogo("sebas_dejo_platos");
@@ -80,14 +83,14 @@ export async function finDelDia(c) {
   // En el PC, despidiéndote de Romi.
   await c.colisiones("jugador", false);
   await c.colocar("jugador", 186, 229, "derecha");
-  await c.profundidad("jugador", 40);
+  await c.sentar("jugador");
   await c.fundido(false, 800);
   await c.bocadillo("jugador", "despedida_jugador");
   await c.bocadillo("romi", "despedida_romi", { letrasPorSegundo: 70, duracion: 900 });
   await c.esperar(300);
 
   // A la cama.
-  await c.profundidad("jugador", 0);
+  await c.sentar("jugador", false);
   await c.andar("jugador", [[186, 242], [146, 160], [146, 140]], 120);
   await c.colocar("jugador", 146, 130, "abajo");
   await c.tumbar("jugador", true);

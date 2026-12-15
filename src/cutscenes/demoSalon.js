@@ -15,6 +15,7 @@ export async function demoSalon(c) {
   await c.bocadillo("jugador", "demo_jugador_vale");
   await c.andar("sebas", [[250, 236], [250, 182], [254, 149]]); // vuelve a su silla
   await c.mirar("sebas", "izquierda");
+  await c.sentar("sebas");
   await c.devolverCamara(700);
   await c.bandera("demo_salon_vista");
 }

@@ -9,6 +9,9 @@ import { Sonido } from "../systems/Sonido.js";
 //   await new Bocadillo(escena, npc, cajas, { esperarConfirmar: true }).mostrar();
 // "cajas" es lo que devuelve Dialogos.obtener(id); cada caja es un bocadillo distinto, uno tras otro.
 // Opciones: esperarConfirmar, duracion (ms visible tras escribirse), letrasPorSegundo, alturaExtra,
+//   lado: "izquierda" (a la izquierda del objetivo, a la altura de la cabeza, con el pico hacia él;
+//   p. ej. el enemigo en combate). Por defecto, encima.
+//   Siempre se recoloca para no salirse de la pantalla.
 //   sonido: "bocadillo" (por defecto: pitidos al escribir), null (silencio) u otro id (suena una vez al empezar cada bocadillo).
 // "objetivo" puede ser un Personaje (o cualquier objeto con x, y) o un punto {x, y}.
 export class Bocadillo {
@@ -19,6 +22,7 @@ export class Bocadillo {
     this.esperarConfirmar = opciones.esperarConfirmar ?? false;
     this.duracion = opciones.duracion ?? BOCADILLO.duracionPorDefecto;
     this.alturaExtra = opciones.alturaExtra ?? 6;
+    this.lado = opciones.lado ?? null;
     this.letrasPorSegundo = opciones.letrasPorSegundo ?? BOCADILLO.letrasPorSegundo;
     this.sonido = opciones.sonido === undefined ? "bocadillo" : opciones.sonido;
     this.ultimoPitido = 0;
@@ -62,10 +66,22 @@ export class Bocadillo {
   dibujarFondo() {
     const w = Math.max(this.texto.width + 16, 40);
     const h = this.texto.height + 12;
-    this.texto.setPosition(0, -16);
     const g = this.fondo;
     g.clear();
     g.fillStyle(0xffffff, 1).lineStyle(2, 0x000000, 1);
+    if (this.lado === "izquierda") {
+      // Caja a la izquierda del punto (0, 0), centrada en vertical, con el pico hacia la derecha.
+      this.caja = { x: -w - 10, y: -h / 2, w, h };
+      this.texto.setPosition(-10 - w / 2, h / 2 - 6);
+      g.fillRoundedRect(-w - 10, -h / 2, w, h, 8);
+      g.strokeRoundedRect(-w - 10, -h / 2, w, h, 8);
+      g.fillTriangle(-11, -6, -11, 6, 0, 0);
+      g.lineBetween(-10, -6, 0, 0);
+      g.lineBetween(-10, 6, 0, 0);
+      return;
+    }
+    this.caja = { x: -w / 2, y: -h - 10, w, h };
+    this.texto.setPosition(0, -16);
     g.fillRoundedRect(-w / 2, -h - 10, w, h, 8);
     g.strokeRoundedRect(-w / 2, -h - 10, w, h, 8);
     // Pico apuntando al personaje
@@ -74,16 +90,35 @@ export class Bocadillo {
     g.lineBetween(6, -10, 0, 0);
   }
 
-  // Punto encima del objetivo.
+  // Punto encima del objetivo (o a su izquierda, a la altura de la cabeza, con lado "izquierda").
   posicionObjetivo() {
     const o = this.objetivo;
     const alto = o.displayHeight ?? 0;
     const origenY = o.originY ?? 0.5;
-    return { x: o.x, y: o.y - alto * origenY - this.alturaExtra };
+    const arriba = o.y - alto * origenY;
+    if (this.lado === "izquierda") {
+      const ancho = o.displayWidth ?? 0;
+      return { x: o.x - ancho * (o.originX ?? 0.5) + 6, y: arriba + Math.min(50, alto * 0.25) };
+    }
+    return { x: o.x, y: arriba - this.alturaExtra };
+  }
+
+  // Desplaza el bocadillo lo justo para que la caja quede dentro de lo que ve la cámara.
+  dentroDePantalla(p) {
+    const c = this.caja;
+    const v = this.escena.cameras.main.worldView;
+    if (!c || !v.width) return p;
+    const m = 4;
+    let { x, y } = p;
+    if (x + c.x < v.x + m) x = v.x + m - c.x;
+    if (x + c.x + c.w > v.right - m) x = v.right - m - c.x - c.w;
+    if (y + c.y < v.y + m) y = v.y + m - c.y;
+    if (y + c.y + c.h > v.bottom - m) y = v.bottom - m - c.y - c.h;
+    return { x, y };
   }
 
   actualizar(tiempo, delta) {
-    const p = this.posicionObjetivo();
+    const p = this.dentroDePantalla(this.posicionObjetivo());
     this.contenedor.setPosition(Math.round(p.x), Math.round(p.y));
     const controles = this.escena.controles;
 

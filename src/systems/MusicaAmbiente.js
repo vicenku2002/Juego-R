@@ -1,5 +1,6 @@
 import { ESCALA } from "../config/constantes.js";
 import { MUSICAS, VOLUMEN_GENERAL } from "../config/sonidos.js";
+import { Ajustes } from "./Ajustes.js";
 
 // Música que sale de un objeto del mapa (p. ej. la radio): suena en bucle y baja de volumen
 // cuanto más lejos está el jugador. Se define en los datos del mapa:
@@ -36,7 +37,7 @@ export class MusicaAmbiente {
         const r = f.objeto.rect;
         const dist = Phaser.Math.Distance.Between(j.x, j.y, r.centerX, r.centerY) / ESCALA;
         const k = Phaser.Math.Clamp((d.lejos - dist) / (d.lejos - d.cerca), 0, 1);
-        objetivo = k * k * (MUSICAS[d.musica]?.volumen ?? 1) * VOLUMEN_GENERAL;
+        objetivo = k * k * (MUSICAS[d.musica]?.volumen ?? 1) * VOLUMEN_GENERAL * Ajustes.volumenMusica();
       }
       // Cambio suave para que no dé saltos.
       f.volumen += (objetivo - f.volumen) * Math.min(1, delta / 150);

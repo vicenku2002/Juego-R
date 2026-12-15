@@ -1,0 +1,32 @@
+# Final 2: el corazón vuelve al cuerpo y obliga a Vicenku a decir que no.
+# (Las dos opciones son iguales a propósito: el corazón no te deja elegir.)
+
+[final2_romi_pregunta]
+* Oye, Vicenku...
+* ¿Echamos otra partidita al Roblox? ¡Porfa, porfa!
+
+[final2_obligar]
+* El corazón late con fuerza dentro de Vicenku.
+* Hay algo que tiene que decir. Lo quiera o no.
+---
+* Dilo.
+> No voy a jugar al Roblox.
+> No voy a jugar al Roblox.
+
+[final2_sin_opcion]
+* Las palabras salen solas.
+
+[final2_vicenku_no]
+* No voy a jugar al Roblox.
+
+[final2_romi_que]
+* ...
+---
+* ¿Qué?
+
+[final2_romi_estalla]
+* ¿¡CÓMO QUE NO!?
+---
+* ¡¿DESPUÉS DE TODO LO QUE HE HECHO POR TI?!
+---
+* ¡¡AHORA SÍ QUE ME HAS ENFADADO DE VERDAD!!

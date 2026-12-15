@@ -5,8 +5,10 @@ export const VOLUMEN_GENERAL = 0.6;
 
 // Música (bucles largos). Se cargan como assets/musica/<id>.wav; sustituye el .wav para cambiar la canción.
 export const MUSICAS = {
-  radio: { volumen: 0.5 },  // "Calle sin farolas", la radio de la habitación de Vicenku
-  despertador: { ruta: "assets/musica/despertador.mp3", volumen: 0.8 }  // alarma del móvil al despertar (archivo de Vicente)
+  radio: { volumen: 0.25 },  // "Calle sin farolas", la radio de la habitación de Vicenku
+  despertador: { ruta: "assets/musica/despertador.mp3", volumen: 0.8 }, // alarma del móvil al despertar (archivo de Vicente)
+  combate_romi: { ruta: "assets/musica/combate_romi.mp3", volumen: 0.6 }, // combate del final 1, en bucle (archivo de Vicente)
+  combate_romi_furiosa: { ruta: "assets/musica/combate_romi_furiosa.mp3", volumen: 0.6 }  // combate del final 2, en bucle (archivo de Vicente)
 };
 
 export const SONIDOS = {

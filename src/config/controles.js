@@ -11,6 +11,7 @@ export const TECLAS = {
   depuracion: ["F2"],          // muestra las cajas de colisión
   saltarMision: ["F3"],        // PRUEBAS: completa la misión actual al instante
   vaciarPaciencia: ["F4"],     // PRUEBAS: deja la paciencia de Romi a 0
-  probarCombate: ["F5"],       // PRUEBAS: desde el menú, va directo al combate contra Romi (final 2)
-  probarCombate2: ["F6"]       // PRUEBAS: desde el menú, va directo al combate contra Romi furiosa (final 1)
+  probarCombate: ["F5"],       // PRUEBAS: desde el menú, va directo al combate contra Romi (final 1)
+  probarCombate2: ["F6"],       // PRUEBAS: desde el menú, va directo al combate contra Romi furiosa (final 2)
+  probarMisiones: ["F8"]       // PRUEBAS: desde el menú, empieza directamente en la fase de misiones
 };
